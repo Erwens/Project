@@ -1,7 +1,7 @@
 ---
-title: "Meters API — List, Create, and Manage Meters"
+title: "Meters API — List, Create, and Manage Your Meters"
 sidebarTitle: "Meters"
-description: "REST API endpoints to list meters, retrieve a single meter, create, update, and archive meters in your Postvand organization."
+description: "REST API endpoints to list meters, retrieve a single meter, create, update, and archive meters in your Postvand organization. Requires Bearer auth."
 ---
 
 The Meters API gives you full control over the water meters registered in your Postvand organization. Use it to list all meters across your sites, retrieve individual meter details, provision new devices, update configuration, and archive meters that are no longer in service. Every reading and alert in Postvand is tied to a meter, so this resource is the logical starting point for most integrations.
@@ -138,6 +138,24 @@ Retrieves a single meter by its unique ID. Returns the full meter object as desc
 <ParamField path="id" type="string" required>
   The unique identifier of the meter to retrieve (e.g. `m_abc123`).
 </ParamField>
+
+### Response `200 OK`
+
+Returns a single meter object. See the [List meters](#list-meters) response schema for the full field reference.
+
+```json
+{
+  "id": "m_abc123",
+  "device_id": "DEV-00123456",
+  "name": "Block A - Main Riser",
+  "location_id": "loc_xK9mP2",
+  "status": "active",
+  "unit": "litres",
+  "interval_minutes": 15,
+  "last_reading_at": "2024-03-15T08:41:00Z",
+  "created_at": "2024-01-10T09:00:00Z"
+}
+```
 
 ---
 

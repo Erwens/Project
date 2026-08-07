@@ -1,7 +1,7 @@
 ---
-title: "Users API — List and Manage Team Members"
+title: "Users API — List and Manage Organization Team Members"
 sidebarTitle: "Users"
-description: "REST API to list users in your Postvand organization, view their roles, and remove members. Invite new users via the dashboard."
+description: "REST API to list users in your Postvand organization, inspect roles and login activity, update roles, and remove members. Invite via the dashboard."
 ---
 
 The Users API lets you retrieve and manage the team members who have access to your Postvand organization. You can list all users, inspect their roles and login activity, update a user's role, and remove a member's access. Role-based access control determines what each user can see and do — admins have full access, operators can manage meters and alerts, and viewers have read-only access to dashboards and reports.
@@ -24,6 +24,16 @@ curl "https://api.postvand.com/v1/users" \
 `GET /users`
 
 Returns all users in your organization, including members with pending invitations and suspended accounts.
+
+### Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="100">
+  Number of users to return per page. Maximum: `500`.
+</ParamField>
 
 ### Response `200 OK`
 

@@ -1,5 +1,5 @@
 ---
-title: "Alerts API — Create and Manage Alert Rules"
+title: "Alerts API — Create and Manage Water Meter Alert Rules"
 sidebarTitle: "Alerts"
 description: "REST API to list, create, update, and delete Postvand alert rules. Supports threshold, anomaly, offline, and daily budget alert types."
 ---
@@ -163,6 +163,47 @@ curl -X POST "https://api.postvand.com/v1/alerts" \
     "type": "anomaly",
     "location_id": "loc_xK9mP2",
     "sensitivity": "high",
+    "channels": ["email"]
+  }'
+```
+</CodeGroup>
+
+### Offline alert
+
+Triggers when a meter stops transmitting readings for longer than its expected interval. Useful for catching connectivity failures or physical meter damage early.
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/alerts" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Meter offline - Block A Main Riser",
+    "type": "offline",
+    "meter_id": "m_abc123",
+    "channels": ["email", "webhook"],
+    "webhook_url": "https://yourapp.com/postvand-webhook"
+  }'
+```
+</CodeGroup>
+
+### Budget alert
+
+Fires when a location's cumulative daily consumption approaches or exceeds a set volume target, helping you stay within planned usage limits.
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/alerts" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Daily budget - Site HQ",
+    "type": "budget",
+    "location_id": "loc_xK9mP2",
+    "condition": {
+      "operator": "gte",
+      "value": 10000
+    },
     "channels": ["email"]
   }'
 ```

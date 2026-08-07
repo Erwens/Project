@@ -1,7 +1,7 @@
 ---
 title: "Readings API — Fetch Water Meter Consumption Data"
 sidebarTitle: "Readings"
-description: "Retrieve raw and aggregated water meter readings from Postvand. Filter by date range, resolution, and quality flag."
+description: "Retrieve raw and aggregated water consumption readings from Postvand meters and locations. Filter by date range, resolution, and data quality flag."
 ---
 
 The Readings API gives you access to the time-series consumption data collected from your water meters. You can fetch raw per-interval readings directly from a specific meter, or retrieve location-level aggregates that sum consumption across all meters at a site. Use the `resolution` parameter to choose between per-interval granularity and rolled-up hourly or daily totals, and the `quality` parameter to filter out interpolated or faulty data points.

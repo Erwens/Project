@@ -1,5 +1,5 @@
 ---
-title: "Reports API — Generate Consumption Reports"
+title: "Reports API — Generate and Retrieve Consumption Reports"
 sidebarTitle: "Reports"
 description: "Use the Postvand Reports API to generate on-demand consumption summaries, comparison reports, and meter health reports in JSON or CSV."
 ---
@@ -67,7 +67,7 @@ Returns all saved report configurations in your organization. These are report t
       Output format: `json`, `csv`, or `pdf`.
     </ResponseField>
     <ResponseField name="created_at" type="string">
-      ISO 8601 timestamp of when the report was generated.
+      ISO 8601 timestamp of when the report configuration was created.
     </ResponseField>
   </Expandable>
 </ResponseField>
