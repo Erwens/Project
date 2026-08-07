@@ -1,0 +1,186 @@
+---
+title: "Readings API — Fetch Water Meter Consumption Data"
+sidebarTitle: "Readings"
+description: "Retrieve raw and aggregated water meter readings from Postvand. Filter by date range, resolution, and quality flag."
+---
+
+The Readings API gives you access to the time-series consumption data collected from your water meters. You can fetch raw per-interval readings directly from a specific meter, or retrieve location-level aggregates that sum consumption across all meters at a site. Use the `resolution` parameter to choose between per-interval granularity and rolled-up hourly or daily totals, and the `quality` parameter to filter out interpolated or faulty data points.
+
+---
+
+## Fetch readings for a meter
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/meters/m_abc123/readings?from=2024-03-01T00:00:00Z&to=2024-03-31T23:59:59Z&resolution=daily" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /meters/{id}/readings`
+
+Returns a paginated list of readings for a specific meter within the specified time range.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the meter whose readings you want to retrieve (e.g. `m_abc123`).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="from" type="string" required>
+  Start of the time range in ISO 8601 format (e.g. `2024-03-01T00:00:00Z`). Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the time range in ISO 8601 format (e.g. `2024-03-31T23:59:59Z`). Inclusive.
+</ParamField>
+
+<ParamField query="resolution" type="string" default="raw">
+  Aggregation level for returned readings. Accepted values:
+  - `raw` — one record per meter transmission interval
+  - `hourly` — consumption totalled per hour
+  - `daily` — consumption totalled per calendar day
+</ParamField>
+
+<ParamField query="quality" type="string">
+  Filter readings by quality flag. Accepted values: `ok`, `estimated`, `error`. Omit this parameter to return all quality levels.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="100">
+  Number of readings to return per page. Maximum: `500`.
+</ParamField>
+
+### Response `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "r_9xKm3L",
+      "meter_id": "m_abc123",
+      "value": 1240,
+      "unit": "litres",
+      "quality": "ok",
+      "recorded_at": "2024-03-15T08:00:00Z",
+      "resolution": "daily"
+    }
+  ],
+  "meta": {
+    "total": 31,
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1
+  }
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of reading objects.
+
+  <Expandable title="Reading object">
+    <ResponseField name="id" type="string">
+      Unique identifier for this reading record.
+    </ResponseField>
+    <ResponseField name="meter_id" type="string">
+      ID of the meter that produced this reading.
+    </ResponseField>
+    <ResponseField name="value" type="number">
+      Consumption in litres for the interval. For `raw` resolution this is the delta since the previous transmission; for `hourly` and `daily` resolutions this is the sum across all intervals in the period.
+    </ResponseField>
+    <ResponseField name="unit" type="string">
+      Unit of measurement. Always `litres`.
+    </ResponseField>
+    <ResponseField name="quality" type="string">
+      Data quality flag for this reading:
+      - `ok` — value was received and validated normally
+      - `estimated` — value was interpolated due to a missed transmission
+      - `error` — value could not be determined due to a sensor fault
+    </ResponseField>
+    <ResponseField name="recorded_at" type="string">
+      ISO 8601 timestamp marking the **start** of the interval (UTC). For `daily` resolution this is midnight at the start of the day.
+    </ResponseField>
+    <ResponseField name="resolution" type="string">
+      Matches the `resolution` query parameter used in the request.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination metadata.
+
+  <Expandable title="Meta object">
+    <ResponseField name="total" type="integer">
+      Total number of readings matching the query.
+    </ResponseField>
+    <ResponseField name="page" type="integer">
+      Current page number.
+    </ResponseField>
+    <ResponseField name="per_page" type="integer">
+      Number of results per page.
+    </ResponseField>
+    <ResponseField name="total_pages" type="integer">
+      Total number of pages available.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Fetch aggregated readings for a location
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/locations/loc_xK9mP2/readings?from=2024-03-01T00:00:00Z&to=2024-03-31T23:59:59Z&resolution=daily" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /locations/{id}/readings`
+
+Returns aggregated readings for all meters within a location, summed into location-level totals. This endpoint accepts the same query parameters as `GET /meters/{id}/readings`.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the location whose aggregated readings you want to retrieve (e.g. `loc_xK9mP2`).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="from" type="string" required>
+  Start of the time range in ISO 8601 format. Inclusive.
+</ParamField>
+
+<ParamField query="to" type="string" required>
+  End of the time range in ISO 8601 format. Inclusive.
+</ParamField>
+
+<ParamField query="resolution" type="string" default="raw">
+  Aggregation level. Accepted values: `raw`, `hourly`, `daily`.
+</ParamField>
+
+<ParamField query="quality" type="string">
+  Filter by quality flag: `ok`, `estimated`, or `error`.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="100">
+  Number of records to return per page. Maximum: `500`.
+</ParamField>
+
+### Response `200 OK`
+
+Returns the same structure as the meter readings response, with `meter_id` replaced by `location_id` and `value` representing the sum across all meters in the location for each interval.
+
+<Tip>
+  Use `resolution=daily` when building reporting dashboards — it significantly reduces response size and is pre-aggregated server-side. Reserve `resolution=raw` for anomaly detection pipelines and integrations that require full granularity.
+</Tip>

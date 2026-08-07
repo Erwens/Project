@@ -1,0 +1,157 @@
+---
+title: "Connect Postvand to Third-Party Platforms"
+sidebarTitle: "Third-Party"
+description: "Integrate Postvand with SCADA systems, Power BI, Tableau, Home Assistant, and custom BI tools using the REST API and data exports."
+---
+
+Postvand's REST API and webhook system provide the foundation for connecting your water management data to virtually any external platform. Whether you are feeding consumption figures into a business intelligence tool, pushing alerts to a control system, or building sensors into a home automation setup, the integration approach follows the same pattern: authenticate with your API key or OAuth credentials, then use the appropriate endpoint or event subscription for your use case.
+
+<Note>
+  Postvand does not currently offer native connector plugins for specific platforms. All integrations use the public REST API or the webhook delivery system described in this guide.
+</Note>
+
+## Platform Guides
+
+<Accordion title="Microsoft Power BI">
+  Power BI's built-in Web Connector lets you query the Postvand API directly without any custom code.
+
+  1. In Power BI Desktop, select **Get Data → Web**.
+  2. Enter the API URL for the data you need. For a consumption report:
+     ```
+     https://api.postvand.com/v1/reports?type=consumption&format=json
+     ```
+  3. Switch to **Advanced** mode and add an Authorization header:
+     ```
+     Authorization: Bearer YOUR_API_KEY
+     ```
+     In Power Query M syntax this looks like:
+     ```powerquery
+     Web.Contents(
+       "https://api.postvand.com/v1/reports?type=consumption&format=json",
+       [Headers=[Authorization="Bearer YOUR_API_KEY"]]
+     )
+     ```
+  4. Parse the JSON response and expand the `data` array into a table.
+  5. Publish to the Power BI service and configure a **scheduled refresh** to keep the dataset current.
+
+  <Tip>
+    Use the `/v1/readings` endpoint with `resolution=daily` when building time-series charts. Daily aggregates reduce row counts and make report rendering faster than raw readings.
+  </Tip>
+</Accordion>
+
+<Accordion title="Tableau">
+  You can connect Tableau to Postvand using either live API queries or periodic CSV imports, depending on how frequently your dashboards need to update.
+
+  **Option 1 — JSON Web Data Connector (live data)**
+
+  1. In Tableau Desktop, select **Connect → Web Data Connector**.
+  2. Point the connector at the Postvand API endpoints you need, for example:
+     - `https://api.postvand.com/v1/meters` for the meter list
+     - `https://api.postvand.com/v1/readings?resolution=daily` for daily aggregates
+  3. Pass your API key in the Authorization header within the connector's request configuration.
+  4. Join the two data sources on `meter_id` inside Tableau to enrich readings with meter metadata.
+
+  **Option 2 — CSV extract import (batch)**
+
+  1. Export data from **Reports → Export** in the Postvand dashboard, or use the API with `format=csv`.
+  2. Import the CSV into Tableau as a Text File data source.
+  3. Schedule a recurring export and replace the CSV file to refresh the extract automatically.
+
+  For production dashboards, schedule Tableau extract refreshes to sync daily aggregates on a cadence that matches your reporting needs.
+</Accordion>
+
+<Accordion title="SCADA Systems">
+  Postvand integrates with SCADA platforms through two complementary patterns. Choose the one that fits your system's architecture, or combine both.
+
+  **Push via webhooks (recommended for real-time)**
+
+  Register a Postvand webhook endpoint pointed at your SCADA system's inbound REST URL. Subscribe to `reading.received` and `alert.triggered` events so your control room receives data the moment it is available. See the [Webhooks guide](/integrations/webhooks) for setup instructions and payload formats.
+
+  **Pull via API polling**
+
+  If your SCADA system cannot accept inbound HTTP connections, configure it to poll Postvand on a schedule instead:
+
+  ```http
+  GET /v1/meters/{id}/readings?resolution=raw&limit=1
+  Authorization: Bearer YOUR_API_KEY
+  ```
+
+  Set the polling interval to match the reporting frequency of your meters — typically 60–900 seconds.
+
+  **Authentication for server-to-server integrations**
+
+  Postvand supports OAuth 2.0 client credentials for SCADA and other server-to-server integrations. Create a dedicated OAuth client under **Settings → API → OAuth Clients** to avoid tying your integration to a personal API key.
+</Accordion>
+
+<Accordion title="Building Management Systems (BMS)">
+  Connecting Postvand to your BMS lets you surface water meter status and consumption data alongside your other building services.
+
+  **Sync meter status into your asset register**
+
+  Poll the `/v1/meters` endpoint to retrieve the current status and metadata for all meters. Map Postvand `location_id` fields to your BMS building and floor hierarchy so meters appear in the correct part of your asset tree.
+
+  ```http
+  GET /v1/meters?location_id=loc_xK9mP2
+  Authorization: Bearer YOUR_API_KEY
+  ```
+
+  **Automate fault tickets from offline events**
+
+  Subscribe to the `meter.offline` and `meter.online` webhook events and forward them to your BMS fault management workflow. When a meter stops reporting, your BMS can automatically raise a maintenance ticket; when it comes back online, the ticket closes.
+
+  **Recommended polling interval**
+
+  For status sync, a polling interval of 5–15 minutes is sufficient for most BMS use cases. For near-real-time occupancy or leak detection workflows, use webhooks instead.
+</Accordion>
+
+<Accordion title="Home Assistant">
+  Use Home Assistant's built-in RESTful sensor integration to pull live readings from Postvand into your smart home setup.
+
+  Add the following to your `configuration.yaml`, replacing `m_abc123` with your meter ID and `YOUR_API_KEY` with a Postvand API key:
+
+  ```yaml
+  sensor:
+    - platform: rest
+      name: "Water Usage - Main Meter"
+      resource: "https://api.postvand.com/v1/meters/m_abc123/readings?limit=1&resolution=raw"
+      headers:
+        Authorization: "Bearer YOUR_API_KEY"
+      value_template: "{{ value_json.data[0].value }}"
+      unit_of_measurement: "L"
+      scan_interval: 900
+  ```
+
+  The `scan_interval` is set to 900 seconds (15 minutes) here. Adjust it to match the reporting frequency of your meter — polling faster than the meter reports will return duplicate values.
+
+  Once the sensor is configured, you can:
+  - Display current and historical usage in **Lovelace** dashboards using gauge, history-graph, or statistics cards.
+  - Trigger **automations** when consumption crosses a threshold, for example to send a notification or close a smart valve.
+</Accordion>
+
+<Accordion title="Custom Applications">
+  If you are building your own application on top of Postvand, the REST API gives you full access to all meter data, readings, alerts, and reports.
+
+  **Authentication**
+
+  - **API keys** — recommended for server-to-server integrations. Generate a key under **Settings → API → API Keys** and pass it in the `Authorization: Bearer` header.
+  - **OAuth 2.0** — use the authorization code flow for user-facing applications where individual Postvand users grant your app access to their data.
+
+  **Response format and pagination**
+
+  All API responses return JSON. List endpoints paginate results using `page` and `per_page` query parameters:
+
+  ```http
+  GET /v1/readings?meter_id=m_abc123&resolution=daily&page=2&per_page=100
+  Authorization: Bearer YOUR_API_KEY
+  ```
+
+  The response envelope includes `meta.total`, `meta.page`, and `meta.per_page` fields so you can iterate through all pages programmatically.
+
+  **Where to start**
+
+  See the [API Reference](/api-reference/introduction) for the full endpoint catalogue, request schemas, and response examples.
+</Accordion>
+
+<Tip>
+  Join the Postvand community forum or reach out to [support@postvand.com](mailto:support@postvand.com) if you need guidance on a specific integration scenario. The support team can advise on authentication patterns, rate limits, and recommended endpoint combinations for your use case.
+</Tip>

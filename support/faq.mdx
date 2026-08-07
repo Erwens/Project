@@ -1,0 +1,83 @@
+---
+title: "Frequently Asked Questions About Postvand"
+sidebarTitle: "FAQ"
+description: "Answers to the most common questions about Postvand: pricing, meter support, data retention, alert behavior, and account management."
+---
+
+Postvand is built to be straightforward, but you'll naturally have questions as you set up meters, configure alerts, and manage your team. This page collects the answers to the questions our customers ask most often — from meter compatibility and data retention to billing and API access.
+
+<Accordion title="What types of water meters does Postvand support?">
+  Postvand supports NB-IoT, LoRaWAN, and other LPWAN-based meters from most major manufacturers. If you're unsure whether your specific meter model is compatible, contact [support@postvand.com](mailto:support@postvand.com) and include the manufacturer name and model number for a compatibility check.
+</Accordion>
+
+<Accordion title="How quickly do readings appear after adding a meter?">
+  After you add a meter, readings typically appear within **2–5 minutes** for NB-IoT meters and within **up to 15 minutes** for LoRaWAN meters. Actual timing depends on your network conditions and the meter's configured reporting interval. If no readings appear after 30 minutes, consult the [Troubleshooting](/support/troubleshooting) guide.
+</Accordion>
+
+<Accordion title="How long is my data retained?">
+  Postvand retains your data according to the following policy:
+
+  - **Raw meter readings:** 24 months from the date of collection.
+  - **Hourly and daily aggregates:** Retained indefinitely, regardless of your plan.
+
+  If you need raw readings older than 24 months, export them before they are automatically purged.
+</Accordion>
+
+<Accordion title="Can I export my data if I cancel my account?">
+  Yes. Before cancelling, export all your data at any time via the dashboard (Reports → Export) or via the API. After your account is cancelled, your data remains accessible for **90 days** so you can complete any final exports. After that 90-day window closes, all data is permanently and irreversibly deleted.
+</Accordion>
+
+<Accordion title="How many meters can I add?">
+  The number of meters you can connect depends on your subscription plan:
+
+  | Plan       | Meter Limit  |
+  |------------|--------------|
+  | Starter    | Up to 10     |
+  | Growth     | Up to 100    |
+  | Enterprise | Unlimited    |
+
+  To upgrade your plan, go to **Settings → Billing**.
+</Accordion>
+
+<Accordion title="Can multiple users share one account?">
+  Yes. You can invite team members to your organization under **Settings → Team → Invite Member**. Postvand supports three roles:
+
+  - **Admin** — full access, including billing and team management.
+  - **Operator** — can manage meters and alerts, but cannot access billing or team settings.
+  - **Viewer** — read-only access to dashboards and reports.
+</Accordion>
+
+<Accordion title="What happens if a meter goes offline?">
+  Postvand marks a meter as **Offline** automatically once twice its configured reporting interval has passed without a reading. For example, if a meter reports every 15 minutes, it is flagged Offline after 30 minutes of silence.
+
+  If you have configured an **Offline alert** for that meter, you will receive a notification through your chosen channel. To set one up, go to **Alerts → Create Alert → Meter Offline**.
+</Accordion>
+
+<Accordion title="Are anomaly alerts reliable for detecting leaks?">
+  Anomaly alerts are well-suited for detecting events like overnight burst pipes and unexpected continuous flow. They use a machine-learning baseline that requires at least **7 days of historical data** to become accurate — alerts created on newer meters will activate once enough data has been collected.
+
+  For situations where you already know the exact threshold that should trigger a notification (for example, "alert me when flow exceeds 500 L/h"), use a **threshold alert** instead for immediate, deterministic results.
+</Accordion>
+
+<Accordion title="Does Postvand support two-factor authentication (2FA)?">
+  Yes. Enable two-factor authentication under **Settings → Security → Two-Factor Authentication**. Postvand supports any standard TOTP authenticator app, such as Google Authenticator, Authy, or 1Password. After enabling 2FA, you will be prompted for a one-time code each time you log in.
+</Accordion>
+
+<Accordion title="Can I use Postvand via API only, without the dashboard?">
+  Yes. Every piece of data and configuration available in the dashboard is also accessible through the Postvand REST API. You can provision meters, retrieve readings, manage alerts, and trigger exports entirely programmatically. See the [API Reference](/api-reference/introduction) for endpoint documentation, authentication details, and code examples.
+</Accordion>
+
+<Accordion title="What currencies and billing cycles are supported?">
+  Postvand supports both **monthly** and **annual** billing cycles. Annual billing includes a discount compared to the monthly rate. The following currencies are available:
+
+  - EUR
+  - DKK
+  - USD
+  - GBP
+
+  Select your preferred currency and billing cycle during signup, or change them later under **Settings → Billing**.
+</Accordion>
+
+<Accordion title="Is there a free trial?">
+  Yes. Every new Postvand account begins with a **14-day free trial** on the Growth plan, giving you access to up to 100 meters and all Growth features. No credit card is required to start your trial. At the end of the trial period, you can choose a plan or your account will move to a read-only state until you subscribe.
+</Accordion>

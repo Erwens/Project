@@ -1,47 +1,91 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Postvand in Minutes"
+sidebarTitle: "Quickstart"
+description: "Connect your first water meter and start receiving real-time readings using Postvand — from signup to live data in under 10 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+This guide walks you through everything you need to go from a brand-new Postvand account to a live meter sending real-time readings to your dashboard. By the end, you'll have a connected meter, an active alert, and a clear view of your consumption data — all in under 10 minutes.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, make sure you have the following:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+- **A Postvand account.** If you don't have one yet, [sign up for free at app.postvand.com](https://app.postvand.com). No credit card is required for the 14-day trial.
+- **Your meter's device ID.** This is printed on the label affixed to the physical device, typically formatted as a 12-character alphanumeric string (e.g. `PV-A3F9B2C81D04`).
 
-## Get started
+## Steps
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  ### Sign In to Postvand
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  Go to [app.postvand.com](https://app.postvand.com) and sign in with your credentials. If you just created your account, check your inbox for a verification email and confirm your address before logging in.
 
-    ```bash
-    your-cli init
-    ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  Once signed in, you'll land on the main dashboard. It will be empty for now — that changes in the next few steps.
 
-    ```bash
-    your-cli start
-    ```
-  </Step>
+  ### Create Your First Location
+
+  Locations represent physical sites where your meters are installed (for example, a building, a floor, or a utility zone). Every meter must belong to a location.
+
+  1. Navigate to **Settings → Locations**.
+  2. Click **Add Location**.
+  3. Enter a descriptive name, such as `Main Building` or `Site A — North Campus`.
+  4. Click **Save**.
+
+  Your new location now appears in the locations list and is ready to receive meters.
+
+  ### Add a Meter
+
+  1. Navigate to **Meters → Add Meter**.
+  2. Enter your meter's **Device ID** exactly as printed on the device label.
+  3. Select the **Location** you created in the previous step.
+  4. Optionally, enter a display name (e.g. `Basement Supply Line`) to make the meter easier to identify.
+  5. Click **Save**.
+
+  Postvand will immediately attempt to contact the device and begin polling for readings.
+
+  ```text
+  Device ID format example:
+  PV-A3F9B2C81D04
+  ```
+
+  ### Wait for the First Reading
+
+  After saving the meter, its status on the **Meters** page will show **Pending** while Postvand establishes the connection. The first reading typically arrives within **2–5 minutes**.
+
+  Once a reading is received, the status changes to **Active** and the meter tile on your dashboard displays the current flow rate and cumulative volume.
+
+  <Note>
+    If your meter still shows **Pending** after 10 minutes, verify the following:
+
+    - The **Device ID** you entered matches the label on the physical device exactly (no spaces or extra characters).
+    - The meter has an active network connection (cellular, LoRaWAN, or Ethernet depending on your device model).
+
+    If the problem persists, contact **support@postvand.com** with your Device ID and account email and the support team will investigate.
+  </Note>
+
+  ### Set Up Your First Alert
+
+  Alerts notify you when consumption crosses a threshold you define — for example, when flow exceeds 500 L/hr, which may indicate a burst pipe or unattended tap.
+
+  1. Navigate to **Alerts → New Alert**.
+  2. Select the meter you just added from the **Meter** dropdown.
+  3. Set your condition, for example: **Flow rate > 500 L/hr**.
+  4. Choose a **notification method**: email, SMS, or webhook.
+  5. Click **Save Alert**.
+
+  Postvand evaluates each new reading against your alert conditions in real time, so you'll be notified within seconds of a threshold being crossed.
+
+  ### Explore the Dashboard
+
+  Head back to the main **Dashboard** to see your meter in action. From here you can:
+
+  - **Usage chart** — visualize flow rate over time with an interactive time-series chart.
+  - **Live reading** — see the most recent flow rate and timestamp, refreshed automatically.
+  - **7-day history** — review daily consumption totals for the past week to spot trends or unexpected changes.
+
+  Click any meter tile to drill down into its full reading history, alert log, and configuration.
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Need to connect meters that use non-standard protocols, configure pulse factors, or integrate with a third-party telemetry gateway? See the [Advanced Meter Configuration guide](/guides/connecting-meters) for detailed instructions.
 </Tip>

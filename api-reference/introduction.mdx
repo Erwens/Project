@@ -1,0 +1,91 @@
+---
+title: "Postvand REST API: Overview and Base URL"
+sidebarTitle: "Introduction"
+description: "The Postvand REST API lets you read meter data, manage alerts, list users, and generate reports from your own applications or integrations."
+---
+
+The Postvand REST API gives you programmatic access to everything in your Postvand account — meter readings, alert configurations, user management, and report generation. Every feature available in the dashboard is also available through the API, so you can build integrations, automate workflows, and pull data directly into your own tools and systems.
+
+## Base URL
+
+All API requests are made to the following base URL:
+
+```
+https://api.postvand.com/v1
+```
+
+Every request must include two headers:
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `application/json` |
+| `Authorization` | `Bearer YOUR_API_KEY` |
+
+All responses are returned as JSON, including errors.
+
+## Rate Limits
+
+The API enforces a default limit of **1,000 requests per minute** per API key. Every response includes the following headers so you can track your usage in real time:
+
+| Header | Description |
+|---|---|
+| `X-RateLimit-Limit` | The maximum number of requests allowed per minute |
+| `X-RateLimit-Remaining` | The number of requests remaining in the current window |
+| `X-RateLimit-Reset` | The Unix timestamp at which the current window resets |
+
+When you exceed the rate limit, the API returns an HTTP `429 Too Many Requests` response with a `Retry-After` header indicating how many seconds to wait before retrying.
+
+<Note>
+  If you expect sustained high request volumes, contact support@postvand.com to discuss an increased rate limit for your account.
+</Note>
+
+## Pagination
+
+All list endpoints return paginated results. Use the `page` and `per_page` query parameters to control which page of results you receive.
+
+| Parameter | Default | Maximum |
+|---|---|---|
+| `page` | `1` | — |
+| `per_page` | `100` | `500` |
+
+Every list response wraps the result set in a standard envelope that includes pagination metadata:
+
+```json
+{
+  "data": [...],
+  "meta": {
+    "total": 1250,
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 13
+  }
+}
+```
+
+Use `meta.total_pages` to determine how many pages exist, and increment `page` to walk through the full result set.
+
+## Versioning
+
+The current API version is **v1**, and the version is always specified in the URL path (e.g. `/v1/meters`).
+
+When Postvand introduces **breaking changes** — such as removing fields, renaming endpoints, or changing response shapes — they are released under a new version (e.g. `/v2/`) with at least **6 months' advance notice**. Your existing integrations will continue to work against `/v1/` until the version is formally retired.
+
+**Non-breaking additions** — such as new optional fields, new endpoints, or new optional query parameters — are added to the current version without prior notice. Build your integrations to gracefully ignore unknown fields in API responses.
+
+<Tip>
+  Pin your API client to the `/v1/` path explicitly rather than using a generic alias, so you always know which version your integration is calling.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Learn how to create and manage API keys and authenticate every request.
+  </Card>
+  <Card title="Errors" icon="circle-exclamation" href="/api-reference/errors">
+    Understand API error codes and how to handle them in your integration.
+  </Card>
+  <Card title="Meters" icon="gauge" href="/api-reference/meters">
+    Retrieve meter readings and device metadata from your account.
+  </Card>
+</CardGroup>

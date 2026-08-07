@@ -1,0 +1,177 @@
+---
+title: "Troubleshoot Common Postvand Issues"
+sidebarTitle: "Troubleshooting"
+description: "Step-by-step fixes for the most common Postvand issues: meters stuck on Pending, missing readings, alerts not firing, and API errors."
+---
+
+Most issues you encounter in Postvand have a straightforward cause and a quick fix. This guide walks you through the most common problems — from a meter that won't leave the Pending state to API errors and failed webhook deliveries — so you can resolve them without waiting for support.
+
+<Accordion title="Meter is stuck on 'Pending' status">
+  A meter stays in **Pending** when Postvand hasn't received its first reading. The most common causes are an incorrect device ID, the meter not yet being provisioned on your IoT network, or insufficient signal coverage.
+
+  <Steps>
+    <Step title="Verify the device ID">
+      Open **Meters → select the meter → Settings** and confirm the device ID matches the label on the physical meter exactly. Device IDs are case-sensitive — a single mismatched character will prevent the meter from being recognized.
+    </Step>
+    <Step title="Confirm the meter is powered and has network coverage">
+      Check that the meter is switched on and located within range of your NB-IoT or LoRaWAN network. Thick walls, basements, and metal enclosures can block signal.
+    </Step>
+    <Step title="Allow extra time for LoRaWAN meters">
+      LoRaWAN meters can take up to 15 minutes to send their first reading after being powered on. Wait the full 15 minutes before escalating.
+    </Step>
+    <Step title="Confirm provisioning with your IoT network provider">
+      Contact your IoT network provider (for example, your LoRaWAN network server operator) and ask them to confirm the device is provisioned and actively joining the network.
+    </Step>
+    <Step title="Contact Postvand support">
+      If the meter is still Pending after 30 minutes, email [support@postvand.com](mailto:support@postvand.com) and include the device ID. The support team can check for ingestion errors on the backend.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="Readings show an 'estimated' quality flag">
+  An **estimated** flag means Postvand did not receive a reading from the meter for that interval and filled in the gap using interpolation. This is not an error, but it indicates a connectivity issue worth investigating.
+
+  <Steps>
+    <Step title="Check the meter's current status">
+      Go to **Meters → select the meter → Status**. If the status shows **Offline**, the meter has stopped reporting entirely.
+    </Step>
+    <Step title="Investigate network connectivity">
+      Visit the physical meter location and verify it still has network coverage. Check for changes in the environment that may have degraded signal — new infrastructure, moved equipment, or a depleted battery.
+    </Step>
+    <Step title="Review the Meter Health Report">
+      Open **Reports → Meter Health** and examine the estimated reading percentage for the affected meter. A small number of estimated readings is normal. If more than **10% of readings** are estimated over a rolling 30-day period, treat this as a persistent connectivity problem and investigate further.
+    </Step>
+    <Step title="Escalate if the issue continues">
+      If estimated readings continue after confirming connectivity, contact [support@postvand.com](mailto:support@postvand.com) with the meter ID and the time range affected.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="I'm not receiving alert notifications">
+  If an alert is configured but you're not receiving notifications, work through the following checks in order.
+
+  <Steps>
+    <Step title="Confirm the alert is active">
+      Go to **Alerts** and find the alert in the list. Check that its status is **Active**. If it shows as Paused or Disabled, click the alert and re-enable it.
+    </Step>
+    <Step title="Verify your notification channel settings">
+      Open **Settings → Notifications** and confirm that your email address and phone number are correct and verified. An unverified address will silently drop notifications.
+    </Step>
+    <Step title="Check your spam folder">
+      Email notifications from Postvand are occasionally filtered by spam detectors. Add [alerts@postvand.com](mailto:alerts@postvand.com) to your safe senders list to prevent this.
+    </Step>
+    <Step title="Check the alert cooldown period">
+      Threshold alerts will not re-fire within **30 minutes** of a previous trigger to prevent notification floods. If the condition is still active but the alert fired recently, wait out the cooldown period.
+    </Step>
+    <Step title="Inspect the webhook Delivery Log">
+      If you're using webhook notifications, open **Settings → Webhooks → select your endpoint → Delivery Log** and look for failed delivery attempts. The log shows the HTTP status code and response body your server returned.
+    </Step>
+    <Step title="Send a test notification">
+      Go to **Alerts → select the alert → Test Alert** to send a real test notification through the configured channel. This confirms whether the delivery pipeline is working end-to-end.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="The dashboard shows no data for a meter">
+  A blank chart or empty reading table is almost always caused by a status or filter issue rather than lost data.
+
+  <Steps>
+    <Step title="Check the meter's status">
+      Open **Meters** and confirm the meter shows **Active** status. Meters in **Pending** or **Offline** state will not have recent data displayed.
+    </Step>
+    <Step title="Adjust the date range filter">
+      Ensure the date range selected in the dashboard includes the period when the meter was active and reporting. If you added the meter yesterday, a filter set to "Last 30 days" will still work, but a custom range set before the meter was created will return no data.
+    </Step>
+    <Step title="Perform a hard refresh">
+      Clear the browser's cached view of the page with **Ctrl+Shift+R** (Windows/Linux) or **Cmd+Shift+R** (Mac) and check whether data appears.
+    </Step>
+    <Step title="Contact support if the issue persists">
+      If the meter shows Active status and no data appears after 24 hours, email [support@postvand.com](mailto:support@postvand.com) with the meter ID. Include a screenshot of the blank dashboard for reference.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="API returns 401 Unauthorized">
+  A `401 Unauthorized` response means the server could not authenticate your request. This is almost always an issue with how the API key is being sent.
+
+  <Steps>
+    <Step title="Confirm the API key is correct">
+      Copy the key again directly from **Settings → API → API Keys**. Avoid copying from a text editor or terminal where invisible characters may have been introduced.
+    </Step>
+    <Step title="Check the Authorization header format">
+      The header must be formatted exactly as:
+
+      ```http
+      Authorization: Bearer YOUR_API_KEY
+      ```
+
+      Note the single space between `Bearer` and the key. A missing space or a different scheme (such as `Token`) will result in a 401.
+    </Step>
+    <Step title="Verify the key hasn't been deleted or expired">
+      Open **Settings → API → API Keys** and confirm the key still exists in the list and has not passed its expiry date (if you set one).
+    </Step>
+    <Step title="Generate a new API key">
+      If you are unsure about the key's integrity, click **Create API Key** to generate a fresh one, update your integration, and delete the old key.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="API returns 429 Too Many Requests">
+  A `429 Too Many Requests` response means your integration has exceeded Postvand's API rate limit. The default limit is **1,000 requests per minute** per API key.
+
+  <Steps>
+    <Step title="Read the Retry-After header">
+      The `429` response includes a `Retry-After` header specifying how many seconds to wait before retrying. Respect this value before sending another request.
+    </Step>
+    <Step title="Implement exponential backoff">
+      Update your integration to retry failed requests with exponential backoff — start with a short delay and double it on each subsequent failure, up to a maximum wait time. This prevents a burst of retries from immediately triggering the limit again.
+    </Step>
+    <Step title="Reduce polling frequency">
+      If your integration polls for new readings at a high frequency, consider reducing the interval. Postvand meters typically report every 5–15 minutes, so polling more often than once per minute yields no new data and wastes quota.
+    </Step>
+    <Step title="Switch to webhooks for real-time data">
+      For use cases that require near-instant data delivery, replace polling with [webhooks](/integrations/webhooks). Webhooks push data to your endpoint the moment a new reading arrives, eliminating the need to poll.
+    </Step>
+    <Step title="Request a rate limit increase">
+      If your workload legitimately requires a higher limit, contact [support@postvand.com](mailto:support@postvand.com) to discuss an increase for your account.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="Webhook deliveries are failing">
+  Failed webhook deliveries are almost always caused by your endpoint returning a non-2xx status, timing out, or rejecting Postvand's requests due to signature or firewall rules.
+
+  <Steps>
+    <Step title="Check the Delivery Log">
+      Open **Settings → Webhooks → select your endpoint → Delivery Log**. Each entry shows the HTTP status code and response body your server returned. Use this to pinpoint the exact failure reason.
+    </Step>
+    <Step title="Ensure your endpoint responds within 10 seconds">
+      Postvand considers a delivery failed if your endpoint does not return an HTTP `2xx` response within **10 seconds**. Move any heavy processing to a background job and return `200 OK` immediately upon receipt.
+    </Step>
+    <Step title="Verify signature validation">
+      If your endpoint validates the `X-Postvand-Signature` header, double-check your validation logic against the [webhook security documentation](/integrations/webhooks#verifying-webhook-signatures). An off-by-one error or incorrect secret can cause every delivery to be rejected.
+    </Step>
+    <Step title="Retry manually">
+      In the Delivery Log, click **Retry** on any failed delivery to resend the original payload. Use this to test a fix without waiting for the next real event.
+    </Step>
+    <Step title="Check firewall rules">
+      Ensure your server's firewall allows inbound HTTPS traffic from the Postvand webhook IP range. You can find the current list of IP addresses under **Settings → Webhooks → IP Allowlist**.
+    </Step>
+  </Steps>
+</Accordion>
+
+<Accordion title="CSV export is taking too long">
+  For large date ranges, exports are processed in the background rather than immediately in the browser.
+
+  <Steps>
+    <Step title="Wait for the background export email">
+      For date ranges longer than **90 days**, Postvand queues the export and emails you a download link when it is ready. This typically takes 2–10 minutes depending on the volume of data.
+    </Step>
+    <Step title="Check your spam folder">
+      The export download email can occasionally be caught by spam filters. Search for an email from [exports@postvand.com](mailto:exports@postvand.com) and add the address to your safe senders list.
+    </Step>
+    <Step title="Use the API for very large datasets">
+      If you regularly need to export large volumes of raw readings, use the [Readings API endpoint](/api-reference/readings) with pagination. This gives you programmatic access without email delivery delays and lets you process data in chunks.
+    </Step>
+  </Steps>
+</Accordion>

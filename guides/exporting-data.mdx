@@ -1,0 +1,105 @@
+---
+title: "Export Water Consumption Data from Postvand"
+sidebarTitle: "Export Data"
+description: "Download meter readings, reports, and alert history from Postvand as CSV or JSON for analysis, auditing, or regulatory reporting."
+---
+
+Postvand gives you several ways to get your data out of the platform — whether you need a one-off download for a compliance report, a recurring scheduled export for stakeholder review, or a programmatic feed into your own data warehouse. This guide covers the dashboard export tool, the REST API, scheduled report exports, and the audit log export.
+
+## Export from the Dashboard
+
+The dashboard export is the quickest option for ad-hoc downloads.
+
+<Steps>
+  <Step title="Open the Export Data panel">
+    Navigate to **Reports → Export Data**.
+  </Step>
+  <Step title="Select your filters">
+    Configure the export parameters:
+    - **Date range** — choose a start and end date
+    - **Meters** — select one meter, multiple meters, or all meters in a location
+    - **Data resolution** — choose how readings are aggregated:
+      - **Raw** — every individual reading as recorded
+      - **Hourly** — readings averaged or summed per hour
+      - **Daily** — readings averaged or summed per day
+  </Step>
+  <Step title="Choose the output format">
+    Select **CSV** for spreadsheet-compatible output, or **JSON** for use with downstream tooling and APIs.
+  </Step>
+  <Step title="Download or receive your export">
+    Click **Export**. For date ranges up to **90 days**, the file downloads immediately in your browser. For longer ranges, Postvand queues the export and emails you a download link when it is ready — typically within a few minutes.
+  </Step>
+</Steps>
+
+## Export via the API
+
+Use the Postvand REST API when you need programmatic access to readings — for example, to ingest data into a BI tool, a time-series database, or a custom analytics pipeline.
+
+The `/readings` endpoint returns meter readings for a specified time range and resolution.
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl -X GET "https://api.postvand.com/v1/meters/m_abc123/readings?from=2024-01-01&to=2024-01-31&resolution=hourly" \
+      -H "Authorization: Bearer YOUR_API_KEY"
+    ```
+  </Tab>
+  <Tab title="Parameters">
+    | Parameter | Required | Description |
+    |---|---|---|
+    | `from` | Yes | Start date in `YYYY-MM-DD` format |
+    | `to` | Yes | End date in `YYYY-MM-DD` format |
+    | `resolution` | No | `raw`, `hourly`, or `daily` (default: `raw`) |
+    | `page` | No | Page number for paginated results (default: `1`) |
+  </Tab>
+</Tabs>
+
+The response is **paginated at 200 rows per page**. Append `?page=2`, `?page=3`, and so on to retrieve subsequent pages. The response body includes a `meta.total_pages` field so you know when you have reached the last page.
+
+For the full response schema and available query parameters, see the [Readings API reference](/api-reference/readings).
+
+## Scheduled Report Exports
+
+If you need readings or summary reports delivered automatically on a recurring basis, set up a scheduled report.
+
+<Steps>
+  <Step title="Create a new report">
+    Navigate to **Reports → New Report**.
+  </Step>
+  <Step title="Configure the schedule">
+    Set the delivery cadence:
+    - **Daily** — delivered each morning covering the previous day
+    - **Weekly** — delivered every Monday covering the previous 7 days
+    - **Monthly** — delivered on the 1st of each month covering the previous month
+  </Step>
+  <Step title="Choose the delivery method and format">
+    Select how you want to receive the report:
+    - **Email attachment** — sent directly to one or more email addresses
+    - **Dashboard download** — available in the Reports list under **Reports → Saved Reports**
+
+    Then choose the format:
+    - **PDF summary** — a formatted report with charts and totals, suitable for sharing with stakeholders
+    - **CSV raw data** — a flat file of readings, suitable for further processing
+  </Step>
+  <Step title="Save the report">
+    Click **Save**. Postvand will generate and deliver the report on your chosen schedule automatically.
+  </Step>
+</Steps>
+
+## Audit Log Export
+
+To export a record of all user and system actions in your organization:
+
+1. Go to **Settings → Audit Log**.
+2. Apply any filters you need (user, action type, date range).
+3. Click **Export CSV**.
+
+The downloaded file includes every matching event with a precise UTC timestamp, the acting user, and a description of the action taken. This export is suitable for compliance audits and internal security reviews.
+
+<Tip>
+  For long-running data pipelines, use the API with a **sliding `from` / `to` window** — for example, fetch the previous hour's readings every hour — and store results in your own database. This approach is more resilient than scheduled exports because it gives you control over retry logic and avoids dependency on email delivery.
+</Tip>
+
+<Note>
+  **Data retention policy:** Raw readings are retained for **24 months** from the time they are recorded. Hourly and daily aggregates are retained **indefinitely**. If you need raw data beyond the 24-month window, export and store it in your own system before it is purged.
+</Note>

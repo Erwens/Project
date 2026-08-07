@@ -1,0 +1,90 @@
+---
+title: "Connect Water Meters to Postvand"
+sidebarTitle: "Connect Meters"
+description: "Step-by-step guide to adding NB-IoT, LoRaWAN, and LPWAN water meters to Postvand and verifying that readings are flowing correctly."
+---
+
+This guide walks you through the full process of connecting a physical water meter to Postvand — from creating a location to confirming that live readings are arriving in the dashboard. It covers individual meter setup, bulk CSV import for larger deployments, and how to edit meter details after the fact.
+
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- A Postvand account with the **Admin** or **Operator** role
+- Your meter's **device ID**, found on the device label or provided by your hardware vendor
+- The meter must already be **provisioned on an IoT network** (NB-IoT, LoRaWAN, or LPWAN) by your network operator
+
+## Adding a Meter
+
+<Steps>
+  <Step title="Log in to the dashboard">
+    Go to [app.postvand.com](https://app.postvand.com) and sign in with your Postvand credentials.
+  </Step>
+  <Step title="Create a location">
+    Navigate to **Settings → Locations**. If you haven't created a location yet, click **Add Location**, enter a name and address, and optionally override the timezone. Locations group your meters and are used to scope alerts and reports.
+  </Step>
+  <Step title="Open the Add Meter form">
+    Navigate to **Meters → Add Meter** to open the meter registration form.
+  </Step>
+  <Step title="Enter meter details">
+    Fill in the following fields:
+    - **Device ID** — the identifier from your device label or vendor
+    - **Friendly name** — a human-readable label for this meter
+    - **Location** — select the location you created in the previous step
+    - **Reporting interval** — how often the meter transmits a reading (default: 15 minutes)
+  </Step>
+  <Step title="Save the meter">
+    Click **Save**. The meter appears in your Meters list with a status of **Pending**, indicating Postvand is waiting for the first transmission.
+  </Step>
+  <Step title="Wait for the first reading">
+    Allow time for the meter to send its first reading:
+    - **NB-IoT meters:** typically 2–5 minutes
+    - **LoRaWAN meters:** up to 15 minutes depending on network conditions
+  </Step>
+  <Step title="Confirm Active status">
+    Return to the **Meters** list and confirm the meter's status has changed to **Active**. If it remains Pending after 30 minutes, verify the device ID and check your IoT network provisioning.
+  </Step>
+</Steps>
+
+## Bulk Import
+
+If you are adding ten or more meters at once, use the CSV import feature to save time.
+
+<Steps>
+  <Step title="Download the import template">
+    Go to **Meters → Import → Download Template** to get the official CSV template with the correct column headers.
+  </Step>
+  <Step title="Fill in the template">
+    Populate the file with one meter per row. The required columns are:
+
+    | Column | Description |
+    |---|---|
+    | `device_id` | The unique identifier from the device label |
+    | `name` | A friendly display name for the meter |
+    | `location_id` | The ID of the target location (found in Settings → Locations) |
+    | `interval_minutes` | Reporting interval in minutes (e.g. `15`) |
+  </Step>
+  <Step title="Upload the CSV">
+    Go to **Meters → Import**, select your completed file, and click **Upload**. Postvand validates every row before importing.
+  </Step>
+  <Step title="Review the results">
+    After processing, Postvand shows a summary of how many rows imported successfully. If any rows failed validation, click **Download Error Report** to get a copy of the CSV annotated with error messages, correct the issues, and re-upload.
+  </Step>
+</Steps>
+
+## Editing a Meter
+
+To update a meter's details after it has been created:
+
+1. Click the meter name in the **Meters** list.
+2. Click **Edit**.
+3. Update the **name**, **location**, or **reporting interval** as needed.
+4. Click **Save**.
+
+<Warning>
+  The **device ID cannot be changed** after a meter is created. If you entered the wrong device ID, you must delete the meter and add it again with the correct value. Deleting a meter **permanently removes all associated readings** — archive the meter instead if you need to retain its history.
+</Warning>
+
+<Tip>
+  Assign descriptive names such as **"Block A - Floor 3 - Riser 1"** rather than generic labels like "Meter 7". Specific names make alerts and reports far easier to interpret at a glance, especially in large multi-site deployments.
+</Tip>

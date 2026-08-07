@@ -1,0 +1,113 @@
+---
+title: "Set Up Water Consumption Alerts in Postvand"
+sidebarTitle: "Set Up Alerts"
+description: "Create threshold, anomaly, and offline alerts in Postvand to get notified instantly when something goes wrong with your water usage."
+---
+
+Alerts are the fastest way to stay informed when water consumption behaves unexpectedly — whether that means a meter shooting past a daily limit, an unusual pattern that suggests a leak, or a device that has gone silent. This guide explains how to create each type of alert, configure notification channels, and test that everything is working before an incident occurs.
+
+## Creating a Threshold Alert
+
+Threshold alerts fire whenever a meter reading crosses a fixed value you define. They are the most common alert type and are ideal for enforcing consumption limits.
+
+<Steps>
+  <Step title="Open the New Alert form">
+    Navigate to **Alerts → New Alert**.
+  </Step>
+  <Step title="Select the alert type">
+    Choose **Threshold** from the alert type options.
+  </Step>
+  <Step title="Choose the meter or location">
+    Select a specific meter, or choose **All meters in a location** to apply the same threshold across every meter at a site.
+  </Step>
+  <Step title="Set the condition">
+    Define the trigger condition. For example, set **value > 500** to fire when a single reading exceeds 500 litres within the reporting interval. Adjust the operator and value to match your requirements.
+  </Step>
+  <Step title="Choose a notification channel">
+    Select one or more channels — **Email**, **SMS**, or **Webhook** — to receive the alert. See [Managing Notification Channels](#managing-notification-channels) below for setup details.
+  </Step>
+  <Step title="Name the alert">
+    Enter a clear, descriptive name such as **"High consumption - Block A"** so you can identify it quickly in your alerts list.
+  </Step>
+  <Step title="Save the alert">
+    Click **Save**. The alert is now active and will fire the next time the condition is met.
+  </Step>
+</Steps>
+
+## Creating an Anomaly Alert
+
+Anomaly alerts use statistical modelling to detect unusual consumption patterns without requiring you to set a fixed threshold. They are well-suited for catching gradual leaks or unexpected overnight usage.
+
+<Steps>
+  <Step title="Open the New Alert form">
+    Navigate to **Alerts → New Alert → Anomaly**.
+  </Step>
+  <Step title="Choose the meter or location">
+    Select the meter or location you want to monitor.
+  </Step>
+  <Step title="Set the sensitivity">
+    Choose a sensitivity level:
+    - **Low** — triggers only on large, obvious deviations
+    - **Medium** — balanced sensitivity (recommended starting point)
+    - **High** — triggers on smaller deviations; best for meters where precision matters
+  </Step>
+  <Step title="Optionally override the learning period">
+    Postvand requires historical data to establish a baseline before firing anomaly alerts. The default learning period is **7 days**. You can override this if your meter already has sufficient history.
+  </Step>
+  <Step title="Save the alert">
+    Click **Save**. The alert status will show **Learning** until the baseline is established.
+  </Step>
+</Steps>
+
+<Note>
+  Anomaly alerts require **at least 7 days of readings** to establish a reliable consumption baseline. Meters that were recently added will display a **"Learning"** status during this period and will not fire until the baseline is complete.
+</Note>
+
+## Creating an Offline Alert
+
+Offline alerts notify you when a meter stops sending readings, which may indicate a network outage, device fault, or power loss.
+
+<Steps>
+  <Step title="Open the New Alert form">
+    Navigate to **Alerts → New Alert → Offline**.
+  </Step>
+  <Step title="Choose the meter">
+    Select the specific meter you want to monitor for connectivity.
+  </Step>
+  <Step title="Set the timeout">
+    Enter the number of minutes of silence that should trigger the alert. The default is **2× the meter's reporting interval** — for example, 30 minutes for a meter reporting every 15 minutes.
+  </Step>
+  <Step title="Save the alert">
+    Click **Save**. Postvand will fire the alert if no reading arrives within your specified timeout.
+  </Step>
+</Steps>
+
+## Managing Notification Channels
+
+Each alert can deliver notifications to one or more channels simultaneously. Configure your available channels in **Settings → Notifications**.
+
+<CardGroup cols={3}>
+  <Card title="Email" icon="envelope">
+    Your account email address is added automatically. To add more recipients, go to **Settings → Notifications → Add Email Address**.
+  </Card>
+  <Card title="SMS" icon="message">
+    Go to **Settings → Notifications → Add Phone Number**, enter the number, and verify it by entering the **6-digit code** sent to that number.
+  </Card>
+  <Card title="Webhook" icon="webhook">
+    Enter your endpoint URL when configuring the alert. Postvand sends a `POST` request with a JSON payload on each trigger. See [Webhooks](/integrations/webhooks) for the full payload schema.
+  </Card>
+</CardGroup>
+
+## Testing an Alert
+
+Before relying on an alert in production, send a test notification to confirm your channels are configured correctly.
+
+1. Go to **Alerts** and select the alert you want to test.
+2. Click **Test Alert**.
+3. Postvand immediately sends a sample notification to all configured channels for that alert.
+
+This is especially useful for verifying that webhook endpoints are reachable and returning a `2xx` response.
+
+<Tip>
+  Use **Maintenance Windows** (found under **Alerts → Maintenance Windows**) to suppress alerts during planned maintenance or meter servicing. This prevents a flood of false-positive notifications and reduces alert fatigue for your team.
+</Tip>

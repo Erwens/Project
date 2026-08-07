@@ -1,0 +1,131 @@
+---
+title: "Receive Postvand Events via Webhooks"
+sidebarTitle: "Webhooks"
+description: "Configure Postvand webhooks to receive HTTP POST notifications when alerts fire, meters go offline, or new readings arrive."
+---
+
+Postvand webhooks let your systems react to water management events in real time without polling the API. When a condition you care about occurs — an alert firing, a meter dropping offline, or a new reading arriving — Postvand sends an HTTP POST request to the HTTPS endpoint you register. You control which event types you subscribe to and can filter deliveries by location or meter to keep traffic manageable.
+
+## Supported Event Types
+
+| Event | Description |
+|---|---|
+| `alert.triggered` | An alert rule condition has been met. |
+| `alert.resolved` | An alert condition is no longer met and has returned to normal. |
+| `meter.offline` | A meter has not reported within its configured timeout window. |
+| `meter.online` | A previously offline meter has resumed reporting. |
+| `reading.received` | A new reading has arrived from a meter. High-volume — apply filters when subscribing. |
+
+## Registering a Webhook Endpoint
+
+Before Postvand can deliver events, you need to register a publicly accessible HTTPS endpoint in your account settings.
+
+<Steps>
+  <Step title="Open the Webhooks settings">
+    Navigate to **Settings → Webhooks → Add Endpoint** in the Postvand dashboard.
+  </Step>
+  <Step title="Enter your endpoint URL">
+    Provide the full HTTPS URL that Postvand should POST events to. The URL must be publicly accessible — localhost addresses and private network URLs are not supported.
+  </Step>
+  <Step title="Select event types">
+    Choose one or more event types from the list of supported events. Subscribing only to the events you need reduces unnecessary traffic to your endpoint.
+  </Step>
+  <Step title="Apply optional filters">
+    Optionally filter deliveries by location or meter. This is especially useful for `reading.received` events, where volume can be high across a large meter estate.
+  </Step>
+  <Step title="Save and verify">
+    Click **Save**. Postvand immediately sends a test POST to your endpoint so you can confirm delivery is working before any real events occur.
+  </Step>
+</Steps>
+
+<Note>
+  Your endpoint must respond with an HTTP `2xx` status code within **10 seconds**. If Postvand does not receive a `2xx` response in time, it marks the delivery as failed and schedules a retry.
+</Note>
+
+## Webhook Payload Format
+
+Every webhook delivery is a JSON object with a top-level `event` field identifying the event type, a UTC `timestamp`, a unique `webhook_id` for the delivery, and an event-specific `data` object.
+
+The following example shows the payload for an `alert.triggered` event:
+
+```json
+{
+  "event": "alert.triggered",
+  "timestamp": "2024-03-15T08:42:11Z",
+  "webhook_id": "wh_7x9kLm3pQr",
+  "data": {
+    "alert_id": "al_4nT2wK8vXz",
+    "alert_name": "High consumption - Block A",
+    "meter_id": "m_abc123",
+    "meter_name": "Block A - Main Riser",
+    "location_id": "loc_xK9mP2",
+    "value": 612,
+    "unit": "litres",
+    "threshold": 500,
+    "reading_at": "2024-03-15T08:41:00Z"
+  }
+}
+```
+
+## Verifying Webhook Signatures
+
+Postvand signs every webhook delivery using HMAC-SHA256 so you can confirm the request genuinely came from Postvand and was not tampered with in transit. The signature is included in the `X-Postvand-Signature` request header in the format `sha256=<hex_digest>`.
+
+Your webhook secret is displayed once when you create an endpoint. Store it securely — you can rotate it at any time from the endpoint settings page.
+
+<Tabs>
+  <Tab title="Python">
+    ```python
+    import hmac
+    import hashlib
+
+    def verify_signature(payload_body: bytes, secret: str, signature_header: str) -> bool:
+        expected = 'sha256=' + hmac.new(
+            secret.encode(),
+            payload_body,
+            hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(expected, signature_header)
+    ```
+  </Tab>
+  <Tab title="Node.js">
+    ```javascript
+    const crypto = require('crypto');
+
+    function verifySignature(payloadBody, secret, signatureHeader) {
+      const expected = 'sha256=' + crypto
+        .createHmac('sha256', secret)
+        .update(payloadBody)
+        .digest('hex');
+      return crypto.timingSafeEqual(
+        Buffer.from(expected),
+        Buffer.from(signatureHeader)
+      );
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Always verify the `X-Postvand-Signature` header before processing any webhook payload. Reject and discard any request that fails signature verification to protect your system from spoofed events.
+</Warning>
+
+## Retry Behavior
+
+If a delivery attempt fails — either because your endpoint returned a non-`2xx` status or did not respond within 10 seconds — Postvand retries the delivery automatically. Retries follow an exponential backoff schedule:
+
+| Attempt | Delay after previous failure |
+|---|---|
+| 1st retry | 1 minute |
+| 2nd retry | 5 minutes |
+| 3rd retry | 30 minutes |
+| 4th retry | 2 hours |
+| 5th retry | 6 hours |
+
+After five failed retries, Postvand stops attempting delivery for that event and marks it as permanently failed.
+
+To view the full delivery history for an endpoint, go to **Settings → Webhooks**, click the endpoint, and open the **Delivery Log** tab. You can inspect the request and response for each attempt and manually trigger a retry for any failed delivery directly from that view.
+
+<Tip>
+  For high-volume `reading.received` subscriptions, apply meter or location filters when registering your endpoint. Targeting only the meters you need can significantly reduce the number of deliveries your endpoint must handle.
+</Tip>

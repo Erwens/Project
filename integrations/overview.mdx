@@ -1,0 +1,47 @@
+---
+title: "Integrate Postvand with Your Existing Systems"
+sidebarTitle: "Overview"
+description: "Connect Postvand to SCADA systems, BMS platforms, BI tools, and custom dashboards using the REST API, webhooks, and CSV exports."
+---
+
+Postvand is built to fit into the systems you already use. Whether you need to push real-time alerts into a SCADA platform, feed consumption data into a Power BI dashboard, or automate billing through your ERP, Postvand exposes a full REST API, a webhook delivery system, and flexible data export options so you can integrate water management data wherever it needs to go.
+
+## Integration Methods
+
+<CardGroup cols={3}>
+  <Card title="REST API" icon="code" href="/api-reference/introduction">
+    Pull meter readings, manage alerts, and generate reports programmatically. Use the API for scheduled data pulls, on-demand queries, and any workflow that requires request-driven access to your Postvand data.
+  </Card>
+  <Card title="Webhooks" icon="bolt" href="/integrations/webhooks">
+    Receive real-time HTTP POST notifications the moment an alert fires, a meter goes offline, or a new reading arrives. No polling required — Postvand pushes events directly to your endpoint.
+  </Card>
+  <Card title="CSV / JSON Export" icon="file-export" href="/guides/exporting-data">
+    Download snapshots of your consumption data for BI tools, spreadsheets, or regulatory submissions. Choose CSV for spreadsheet compatibility or JSON for direct ingestion into custom pipelines.
+  </Card>
+</CardGroup>
+
+## Common Use Cases
+
+### Building Management Systems (BMS)
+
+Sync meter status and live readings into your BMS using the API polling pattern. Call the `/v1/meters` endpoint on a schedule to keep your asset register up to date, and use `meter.offline` webhook events to automatically raise fault tickets in your BMS when a device stops reporting.
+
+### SCADA Integration
+
+Use webhooks to push `reading.received` and `alert.triggered` events directly to your SCADA system's REST endpoint. This eliminates polling overhead and ensures your control room sees Postvand events with minimal latency. For systems that cannot accept inbound HTTP, poll the readings endpoint at your desired frequency instead.
+
+### Power BI / Tableau
+
+Schedule CSV exports or connect the Postvand REST API directly to Power BI's Web Connector or Tableau's JSON connector. Use the `/v1/reports` endpoint for pre-aggregated consumption summaries, or query `/v1/readings` with `resolution=daily` to build time-series charts without client-side aggregation.
+
+### Custom Applications
+
+Build your own water monitoring dashboards, mobile apps, or internal tooling using Postvand as the data backend. All API responses are JSON, authentication uses standard API keys or OAuth 2.0, and every resource supports pagination so you can handle large datasets reliably.
+
+### ERP / Billing Systems
+
+Pull monthly consumption summaries via the `/v1/reports` endpoint to automate invoice generation and cost allocation. Filter by location or meter group to produce the per-tenant or per-building breakdowns your billing workflow requires.
+
+<Tip>
+  Start with webhooks for real-time alerting and the REST API for scheduled data pulls — this combination covers most integration needs without over-engineering your architecture.
+</Tip>

@@ -1,0 +1,94 @@
+---
+title: "Data, Reports, and Analytics in Postvand"
+sidebarTitle: "Reports"
+description: "Learn how Postvand stores meter readings, how to access historical data, and how to generate and schedule consumption reports."
+---
+
+Postvand stores every reading your meters produce and gives you multiple ways to turn that raw data into actionable insight. Whether you need a quick visual check on today's consumption, a monthly PDF to share with stakeholders, or a raw CSV export for your own data pipeline, Postvand's reporting tools have you covered. This page explains how data is retained, what report types are available, and how to use the live dashboard analytics.
+
+## Data Retention
+
+<Note>
+  Raw reading data is stored at full resolution for **24 months** on all Postvand plans. You are never charged extra for storage within this window, and no readings are automatically deleted before the 24-month mark.
+</Note>
+
+Postvand applies the following retention policy:
+
+| Data Type | Resolution | Retention |
+|---|---|---|
+| Raw readings | Per-interval (default: 15 min) | 24 months |
+| Hourly aggregates | 1 hour | Indefinite |
+| Daily aggregates | 1 day | Indefinite |
+
+Aggregated summaries are computed automatically and retained indefinitely, so you can always run year-over-year comparisons even after raw readings age out. You can export raw data at any time — before or after the 24-month window closes — via the dashboard or the API.
+
+## Report Types
+
+<Tabs>
+  <Tab title="Consumption Summary">
+    Shows total water usage per meter or per location for a period you select. Use this report for billing reconciliation, sustainability tracking, or sharing with building managers. You can group results by meter, by location, or roll everything up to the organisation level.
+  </Tab>
+  <Tab title="Comparison Report">
+    Places two time periods side by side — this week versus last week, this month versus the same month last year, and so on. Percentage change is calculated automatically for each meter and location, making it easy to spot trends or verify that a conservation initiative is working.
+  </Tab>
+  <Tab title="Anomaly Report">
+    Lists every alert event that fired during the selected period, alongside its resolution time and duration. Use this report for post-incident reviews, insurance documentation, or identifying meters that trigger alerts repeatedly.
+  </Tab>
+  <Tab title="Meter Health Report">
+    Summarises the operational health of each meter: uptime percentage, number of offline events, and the proportion of readings flagged as `estimated` or `error`. Run this report monthly to stay ahead of hardware degradation before it affects data quality.
+  </Tab>
+</Tabs>
+
+## Scheduling Reports
+
+You can configure any report to run automatically and be delivered on a recurring basis.
+
+<Steps>
+  <Step title="Create a new scheduled report">
+    Navigate to **Reports → New Report** and configure the report type, meters or locations to include, and the time range (rolling or fixed).
+  </Step>
+  <Step title="Set the frequency">
+    Choose how often the report should run: **daily**, **weekly**, or **monthly**. The report is generated automatically at the start of each period using the previous period's data.
+  </Step>
+  <Step title="Choose a delivery method">
+    Select one or more delivery options:
+    - **Dashboard download** — the report appears in **Reports → History** and can be downloaded at any time.
+    - **Email attachment** — Postvand emails the report to the recipients you specify.
+    - **API pull** — the report is generated and made available via the `/reports` endpoint; useful for automated pipelines.
+  </Step>
+  <Step title="Select the output format">
+    Pick the format that suits your workflow:
+    - **PDF** — a formatted summary suitable for sharing with stakeholders.
+    - **CSV** — raw tabular data ready for spreadsheets or data tools.
+    - **JSON** — structured data for programmatic consumption.
+  </Step>
+</Steps>
+
+## Dashboard Analytics
+
+The Postvand dashboard provides three live analytical views that update continuously as new readings arrive.
+
+<Accordion title="Live Usage Chart">
+  A rolling 24-hour chart showing consumption across all selected meters or a single location. The chart auto-refreshes every **60 seconds**, so you always see near-real-time conditions without needing to reload the page. Hover over any point to see the exact reading value, timestamp, and quality flag.
+</Accordion>
+
+<Accordion title="Consumption Heatmap">
+  A grid showing average consumption by hour of day across the selected week. Each cell is colour-coded by intensity, making it easy to spot recurring high-consumption windows — such as a morning irrigation cycle or an unexpected overnight spike. Use the heatmap to inform alert thresholds and schedule maintenance during low-usage periods.
+</Accordion>
+
+<Accordion title="Leaderboard">
+  A ranked list of your top-consuming meters and locations for the current period. The leaderboard updates daily and lets you quickly identify which assets account for the largest share of total usage — useful for prioritising efficiency initiatives or investigating unexpected demand.
+</Accordion>
+
+<Tip>
+  Connect Postvand to your BI tools or spreadsheets by calling the [`/reports` endpoint](/api-reference/reports) on a schedule. The JSON format returns structured consumption data that maps directly into tools like Power BI, Tableau, or Google Sheets via their built-in API connectors.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card title="Exporting Data" icon="file-export" href="/guides/exporting-data">
+    Step-by-step instructions for exporting raw readings and report outputs from the dashboard and API.
+  </Card>
+  <Card title="Reports API Reference" icon="code" href="/api-reference/reports">
+    Full reference for the `/reports` endpoint, including request parameters, response schema, and code examples.
+  </Card>
+</CardGroup>

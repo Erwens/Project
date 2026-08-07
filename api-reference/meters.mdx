@@ -1,0 +1,272 @@
+---
+title: "Meters API — List, Create, and Manage Meters"
+sidebarTitle: "Meters"
+description: "REST API endpoints to list meters, retrieve a single meter, create, update, and archive meters in your Postvand organization."
+---
+
+The Meters API gives you full control over the water meters registered in your Postvand organization. Use it to list all meters across your sites, retrieve individual meter details, provision new devices, update configuration, and archive meters that are no longer in service. Every reading and alert in Postvand is tied to a meter, so this resource is the logical starting point for most integrations.
+
+---
+
+## List meters
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/meters?status=active&per_page=20" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /meters`
+
+Returns a paginated list of all meters in your organization. Filter by location or status to narrow the results.
+
+### Query parameters
+
+<ParamField query="location_id" type="string">
+  Filter meters by location. Pass the `id` of a location object (e.g. `loc_xK9mP2`).
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter meters by operational status. Accepted values: `active`, `pending`, `offline`, `archived`.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="100">
+  Number of meters to return per page. Maximum: `500`.
+</ParamField>
+
+### Response `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "m_abc123",
+      "device_id": "DEV-00123456",
+      "name": "Block A - Main Riser",
+      "location_id": "loc_xK9mP2",
+      "status": "active",
+      "unit": "litres",
+      "interval_minutes": 15,
+      "last_reading_at": "2024-03-15T08:41:00Z",
+      "created_at": "2024-01-10T09:00:00Z"
+    }
+  ],
+  "meta": {
+    "total": 42,
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1
+  }
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of meter objects.
+
+  <Expandable title="Meter object">
+    <ResponseField name="id" type="string">
+      Unique identifier for the meter (e.g. `m_abc123`).
+    </ResponseField>
+    <ResponseField name="device_id" type="string">
+      Hardware device identifier assigned by the manufacturer (e.g. `DEV-00123456`). Immutable after creation.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Human-readable label for the meter.
+    </ResponseField>
+    <ResponseField name="location_id" type="string">
+      ID of the location this meter belongs to.
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Current operational status: `active`, `pending`, `offline`, or `archived`.
+    </ResponseField>
+    <ResponseField name="unit" type="string">
+      Unit of measurement for readings. Always `litres`.
+    </ResponseField>
+    <ResponseField name="interval_minutes" type="integer">
+      How frequently the meter transmits readings, in minutes.
+    </ResponseField>
+    <ResponseField name="last_reading_at" type="string">
+      ISO 8601 timestamp of the most recent reading received.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the meter was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination metadata.
+
+  <Expandable title="Meta object">
+    <ResponseField name="total" type="integer">
+      Total number of meters matching the query.
+    </ResponseField>
+    <ResponseField name="page" type="integer">
+      Current page number.
+    </ResponseField>
+    <ResponseField name="per_page" type="integer">
+      Number of results per page.
+    </ResponseField>
+    <ResponseField name="total_pages" type="integer">
+      Total number of pages available.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Retrieve a meter
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/meters/m_abc123" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /meters/{id}`
+
+Retrieves a single meter by its unique ID. Returns the full meter object as described in [List meters](#list-meters) above.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the meter to retrieve (e.g. `m_abc123`).
+</ParamField>
+
+---
+
+## Create a meter
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/meters" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "device_id": "DEV-00789012",
+    "name": "Block B - Ground Floor",
+    "location_id": "loc_xK9mP2",
+    "interval_minutes": 15
+  }'
+```
+</CodeGroup>
+
+`POST /meters`
+
+Registers a new meter in your organization. Required role: **Admin** or **Operator**.
+
+### Request body
+
+<ParamField body="device_id" type="string" required>
+  The hardware device identifier printed on the physical meter or provided by the manufacturer. Must be unique within your organization.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  A descriptive label for the meter (e.g. `Block B - Ground Floor`).
+</ParamField>
+
+<ParamField body="location_id" type="string" required>
+  The ID of the location to assign this meter to.
+</ParamField>
+
+<ParamField body="interval_minutes" type="integer" default="15">
+  How frequently the meter should transmit readings, in minutes. Accepted values: `5`, `15`, `30`, `60`.
+</ParamField>
+
+### Response `201 Created`
+
+Returns the newly created meter object.
+
+---
+
+## Update a meter
+
+<CodeGroup>
+```bash curl
+curl -X PATCH "https://api.postvand.com/v1/meters/m_abc123" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Block B - Level 1 Riser",
+    "interval_minutes": 30
+  }'
+```
+</CodeGroup>
+
+`PATCH /meters/{id}`
+
+Updates a meter's `name`, `location_id`, or `interval_minutes`. All fields are optional — include only the fields you want to change.
+
+<Note>
+  The `device_id` field cannot be changed after a meter is created. To re-assign a physical device, archive the existing meter and create a new one with the correct `device_id`.
+</Note>
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the meter to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="name" type="string">
+  Updated human-readable label for the meter.
+</ParamField>
+
+<ParamField body="location_id" type="string">
+  Updated location ID to reassign the meter to a different site.
+</ParamField>
+
+<ParamField body="interval_minutes" type="integer">
+  Updated transmission interval in minutes. Accepted values: `5`, `15`, `30`, `60`.
+</ParamField>
+
+### Response `200 OK`
+
+Returns the updated meter object.
+
+---
+
+## Archive or delete a meter
+
+<CodeGroup>
+```bash curl
+# Archive a meter (safe, reversible)
+curl -X DELETE "https://api.postvand.com/v1/meters/m_abc123" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+
+# Permanently delete a meter (irreversible)
+curl -X DELETE "https://api.postvand.com/v1/meters/m_abc123?permanent=true" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`DELETE /meters/{id}`
+
+By default, this endpoint **archives** the meter by setting its status to `archived`. The meter stops appearing in active listings, but all historical readings, alerts, and reports linked to it are retained and remain accessible.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the meter to archive or delete.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="permanent" type="boolean" default="false">
+  Set to `true` to permanently delete the meter and all its associated data. This action cannot be undone.
+</ParamField>
+
+### Response `204 No Content`
+
+Returns an empty body on success.
+
+<Warning>
+  Passing `?permanent=true` irreversibly deletes the meter **and all its historical readings, alert rules, and report data**. This cannot be undone. Archive the meter instead unless you are certain the data is no longer needed.
+</Warning>

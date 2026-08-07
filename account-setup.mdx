@@ -1,0 +1,109 @@
+---
+title: "Set Up Your Postvand Account and Team"
+sidebarTitle: "Account Setup"
+description: "Configure your Postvand organization profile, invite team members, assign roles, and enable two-factor authentication for your account."
+---
+
+A properly configured account makes Postvand work better for your whole team. This page covers everything you need to do after signing up: setting your organization's profile, bringing in colleagues, locking down access with two-factor authentication, and generating API keys so your systems can talk to Postvand programmatically.
+
+## Organization Profile
+
+Your organization profile is the identity Postvand uses across reports, alert emails, and billing. Keep it accurate so your team always knows which account they're working in.
+
+1. Navigate to **Settings → Organization**.
+2. Fill in the following fields:
+
+   | Field | Description |
+   |---|---|
+   | Organization Name | Your company or utility name as it should appear on reports and notifications. |
+   | Logo | Upload a PNG or SVG (max 2 MB) to brand your dashboard and exported reports. |
+   | Contact Email | The primary email address for account-level communications from Postvand. |
+   | Timezone | Set this to the timezone where your meters are located to ensure timestamps are displayed correctly. |
+
+3. Click **Save Changes**.
+
+<Info>
+  The timezone setting affects how timestamps appear throughout the dashboard and in exported reports. If your meters span multiple time zones, set this to your organization's primary operating timezone.
+</Info>
+
+## Inviting Team Members
+
+You can add as many team members as your plan allows. Each member signs in with their own credentials and sees the account according to their assigned role.
+
+1. Navigate to **Settings → Team → Invite Member**.
+2. Enter the team member's **email address**.
+3. Select a **role** from the dropdown (see the role descriptions below).
+4. Click **Send Invitation**.
+
+Postvand sends the invitee an email with a link to create their password. The invitation expires after **72 hours** — you can resend it from the Team page if needed.
+
+### Roles
+
+| Role | Permissions |
+|---|---|
+| **Admin** | Full access to all features including meter management, alert configuration, team management, billing, and API keys. |
+| **Operator** | Can manage meters, locations, and alerts. Cannot access billing settings, change organization profile, or manage API keys. |
+| **Viewer** | Read-only access to the dashboard, meter readings, alert history, and reports. Cannot create, edit, or delete any resources. |
+
+<Tip>
+  Assign the **Viewer** role to stakeholders — such as property owners or auditors — who need to see consumption data without the ability to change anything.
+</Tip>
+
+## Two-Factor Authentication (2FA)
+
+Two-factor authentication adds a second layer of security to your login. Postvand supports authenticator apps including **Google Authenticator** and **Authy**.
+
+<Steps>
+  ### Enable 2FA
+
+  Navigate to **Settings → Security → Enable 2FA**. Postvand displays a QR code tied to your account.
+
+  ### Scan the QR Code
+
+  Open your authenticator app, tap **Add account** (or the **+** button), and scan the QR code displayed on screen.
+
+  If you can't scan the code, click **Show setup key** and enter the key manually in your authenticator app.
+
+  ### Confirm with a 6-Digit Code
+
+  Your authenticator app generates a new 6-digit code every 30 seconds. Enter the current code into the **Verification Code** field on the Postvand setup page and click **Confirm**.
+
+  Once confirmed, 2FA is active on your account. You'll be prompted for a code each time you sign in.
+</Steps>
+
+<Note>
+  Save your **backup codes** when prompted — they let you regain access if you lose your authenticator device. Store them somewhere secure, such as a password manager. Postvand displays backup codes only once.
+</Note>
+
+## API Keys
+
+API keys allow external applications and scripts to authenticate with the Postvand API on your behalf. See the [API Authentication reference](/api-reference/authentication) for details on how to use a key in requests.
+
+1. Navigate to **Settings → API → Create API Key**.
+2. Enter a descriptive **name** for the key (e.g. `Production Integration` or `Billing Script`) so you can identify it later.
+3. Optionally, set an **expiry date**. Keys with no expiry remain valid until manually revoked.
+4. Click **Create Key**.
+5. **Copy the key immediately** and store it in a secure location such as a secrets manager or environment variable store.
+
+<Warning>
+  Postvand displays the full API key **only once** at the moment of creation. If you lose it, you must revoke the key and create a new one.
+
+  API keys carry **full account access** at the level of the creating user's role. Rotate keys regularly, never commit them to source control, and never share them publicly. If a key is compromised, revoke it immediately from **Settings → API**.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card
+    title="Managing Users"
+    icon="users"
+    href="/guides/managing-users"
+  >
+    Learn how to update roles, remove team members, and audit login activity across your organization.
+  </Card>
+  <Card
+    title="API Authentication"
+    icon="key"
+    href="/api-reference/authentication"
+  >
+    Understand how to pass your API key in requests and manage token scopes in the Postvand REST API.
+  </Card>
+</CardGroup>

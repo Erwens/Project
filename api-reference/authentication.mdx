@@ -1,0 +1,144 @@
+---
+title: "Authenticate with the Postvand API"
+sidebarTitle: "Authentication"
+description: "Pass your Postvand API key in the Authorization header on every request. Learn how to create, rotate, and scope API keys from the dashboard."
+---
+
+The Postvand API uses API key authentication. Every request you make must include a valid API key in the `Authorization` header as a Bearer token. Keys are created and managed from the Postvand dashboard, and you can create as many keys as you need — one per integration, environment, or team.
+
+## Getting an API Key
+
+<Steps>
+  <Step title="Log in to your account">
+    Go to [app.postvand.com](https://app.postvand.com) and sign in with your credentials.
+  </Step>
+  <Step title="Open the API settings">
+    Navigate to **Settings → API → Create API Key**.
+  </Step>
+  <Step title="Name your key">
+    Enter a descriptive name that identifies the integration this key is for, such as `Power BI Integration` or `SCADA Polling`. A clear name makes it much easier to manage and rotate keys later.
+  </Step>
+  <Step title="Set an optional expiry date">
+    If your security policy requires key rotation on a schedule, set an expiry date. Keys with no expiry remain valid until manually deleted or rotated.
+  </Step>
+  <Step title="Create and copy the key">
+    Click **Create**. Your new API key is displayed once — copy it immediately and store it in a secure location. Postvand does not show the full key again after this step.
+  </Step>
+</Steps>
+
+<Warning>
+  Store your API key securely, such as in a secrets manager or environment variable. Anyone who has your key has full access to your account data. Never commit API keys to source control or expose them in client-side code.
+</Warning>
+
+## Using Your API Key
+
+Pass the key in the `Authorization` header on every request using the `Bearer` scheme.
+
+<Tabs>
+  <Tab title="cURL">
+    ```bash
+    curl https://api.postvand.com/v1/meters \
+      -H "Authorization: Bearer pv_live_abc123xyz456"
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import requests
+
+    API_KEY = "pv_live_abc123xyz456"
+    BASE_URL = "https://api.postvand.com/v1"
+
+    response = requests.get(
+        f"{BASE_URL}/meters",
+        headers={"Authorization": f"Bearer {API_KEY}"}
+    )
+    print(response.json())
+    ```
+  </Tab>
+  <Tab title="JavaScript">
+    ```javascript
+    const API_KEY = 'pv_live_abc123xyz456';
+    const BASE_URL = 'https://api.postvand.com/v1';
+
+    const response = await fetch(`${BASE_URL}/meters`, {
+      headers: {
+        'Authorization': `Bearer ${API_KEY}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    const data = await response.json();
+    console.log(data);
+    ```
+  </Tab>
+</Tabs>
+
+## API Key Prefixes
+
+Postvand API keys include a prefix that indicates their environment. Always confirm you are using the correct key type for your use case.
+
+| Prefix | Type | Description |
+|---|---|---|
+| `pv_live_` | Production | Full read/write access to your live account data |
+| `pv_test_` | Sandbox | Isolated test environment; no real data is affected. Available on Growth and Enterprise plans. |
+
+## Rotating API Keys
+
+Rotate a key any time you suspect it has been compromised, or as part of a regular security practice.
+
+<Steps>
+  <Step title="Open the key in the dashboard">
+    Go to **Settings → API** and click the key you want to rotate.
+  </Step>
+  <Step title="Rotate the key">
+    Click **Rotate**. A new key is generated immediately, and the old key is **invalidated at once** — any requests using the old key will receive a `401 Unauthorized` response.
+  </Step>
+  <Step title="Update your integrations">
+    Copy the new key and update every service or integration that uses it before you trigger the rotation, or be prepared to update them immediately afterward to avoid downtime.
+  </Step>
+</Steps>
+
+<Tip>
+  Use a separate API key for each integration. When you need to rotate one key, all your other integrations continue working without interruption.
+</Tip>
+
+## OAuth 2.0 (Enterprise)
+
+Enterprise accounts can authenticate using OAuth 2.0 client credentials — the recommended approach for server-to-server integrations where a human user is not involved.
+
+Request a token by sending a `POST` request to the token endpoint:
+
+```
+POST https://api.postvand.com/oauth/token
+```
+
+Include the following fields in the request body:
+
+<ParamField body="grant_type" type="string" required>
+  Must be `client_credentials`.
+</ParamField>
+
+<ParamField body="client_id" type="string" required>
+  Your OAuth client ID, found in **Settings → API → OAuth Clients**.
+</ParamField>
+
+<ParamField body="client_secret" type="string" required>
+  Your OAuth client secret. Store this with the same care as an API key.
+</ParamField>
+
+Example request:
+
+```bash
+curl -X POST https://api.postvand.com/oauth/token \
+  -H "Content-Type: application/json" \
+  -d '{
+    "grant_type": "client_credentials",
+    "client_id": "your_client_id",
+    "client_secret": "your_client_secret"
+  }'
+```
+
+A successful response returns a bearer token valid for **1 hour**. Use this token in the `Authorization` header exactly as you would a standard API key.
+
+<Note>
+  OAuth 2.0 is only available on the Enterprise plan. To enable it or discuss upgrading, contact [sales@postvand.com](mailto:sales@postvand.com).
+</Note>

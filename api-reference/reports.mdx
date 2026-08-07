@@ -1,0 +1,271 @@
+---
+title: "Reports API — Generate Consumption Reports"
+sidebarTitle: "Reports"
+description: "Use the Postvand Reports API to generate on-demand consumption summaries, comparison reports, and meter health reports in JSON or CSV."
+---
+
+The Reports API lets you generate structured consumption reports programmatically, without going through the dashboard. Submit a report request with your chosen type, time range, scope, and output format, and Postvand returns either an immediate response (for ranges up to 90 days) or an async job you can poll to completion. Reports are available in JSON, CSV, and PDF formats, making it straightforward to feed data into billing systems, BI tools, or custom downstream workflows.
+
+---
+
+## List saved report configurations
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/reports" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /reports`
+
+Returns all saved report configurations in your organization. These are report templates created through the dashboard or API that can be re-run on demand.
+
+### Response `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "rpt_3Lx9mQ",
+      "name": "Monthly Site Summary - March",
+      "type": "consumption_summary",
+      "scope": "location",
+      "scope_id": "loc_xK9mP2",
+      "resolution": "daily",
+      "format": "json",
+      "created_at": "2024-04-01T07:00:00Z"
+    }
+  ],
+  "meta": { "total": 4, "page": 1, "per_page": 100, "total_pages": 1 }
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of saved report configuration objects.
+
+  <Expandable title="Report configuration object">
+    <ResponseField name="id" type="string">
+      Unique identifier for the report.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Human-readable label for the report configuration.
+    </ResponseField>
+    <ResponseField name="type" type="string">
+      Report type. See [Generate a report](#generate-a-report) for available values.
+    </ResponseField>
+    <ResponseField name="scope" type="string">
+      Whether the report covers a `meter` or a `location`.
+    </ResponseField>
+    <ResponseField name="scope_id" type="string">
+      The ID of the meter or location this report is scoped to.
+    </ResponseField>
+    <ResponseField name="resolution" type="string">
+      Data resolution used in the report: `raw`, `hourly`, or `daily`.
+    </ResponseField>
+    <ResponseField name="format" type="string">
+      Output format: `json`, `csv`, or `pdf`.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the report was generated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Generate a report
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/reports/generate" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "consumption_summary",
+    "from": "2024-03-01T00:00:00Z",
+    "to": "2024-03-31T23:59:59Z",
+    "scope": "location",
+    "scope_id": "loc_xK9mP2",
+    "resolution": "daily",
+    "format": "json"
+  }'
+```
+</CodeGroup>
+
+`POST /reports/generate`
+
+Generates an on-demand report. For time ranges of **90 days or fewer**, the report is generated synchronously and returned in the response body. For ranges exceeding 90 days, the API returns `HTTP 202 Accepted` with a `job_id` — use `GET /reports/jobs/{job_id}` to poll for completion.
+
+### Request body
+
+<ParamField body="type" type="string" required>
+  The type of report to generate. Accepted values:
+  - `consumption_summary` — total consumption per interval for the selected scope
+  - `comparison` — side-by-side consumption comparison across meters or locations
+  - `anomaly` — list of detected anomaly events within the time range
+  - `meter_health` — transmission reliability and data quality breakdown per meter
+</ParamField>
+
+<ParamField body="from" type="string" required>
+  Start of the reporting period in ISO 8601 format (e.g. `2024-03-01T00:00:00Z`). Inclusive.
+</ParamField>
+
+<ParamField body="to" type="string" required>
+  End of the reporting period in ISO 8601 format (e.g. `2024-03-31T23:59:59Z`). Inclusive.
+</ParamField>
+
+<ParamField body="scope" type="string" required>
+  Whether to scope the report to a single `meter` or a `location` (which aggregates all meters at that site).
+</ParamField>
+
+<ParamField body="scope_id" type="string" required>
+  The ID of the meter or location to report on. Must match the entity type specified in `scope`.
+</ParamField>
+
+<ParamField body="resolution" type="string" default="daily">
+  Data resolution for the report. Accepted values: `raw`, `hourly`, `daily`.
+</ParamField>
+
+<ParamField body="format" type="string" default="json">
+  Output format. Accepted values: `json`, `csv`, `pdf`.
+</ParamField>
+
+### Response `200 OK` — synchronous (≤ 90 days)
+
+```json
+{
+  "report_id": "rpt_3Lx9mQ",
+  "type": "consumption_summary",
+  "generated_at": "2024-04-01T07:00:00Z",
+  "from": "2024-03-01T00:00:00Z",
+  "to": "2024-03-31T23:59:59Z",
+  "data": [
+    {
+      "date": "2024-03-01",
+      "total_litres": 48200,
+      "meter_count": 12
+    }
+  ]
+}
+```
+
+<ResponseField name="report_id" type="string">
+  Unique identifier for this generated report. Use it with `GET /reports/{id}` to retrieve it later.
+</ResponseField>
+
+<ResponseField name="type" type="string">
+  The report type, as submitted in the request.
+</ResponseField>
+
+<ResponseField name="generated_at" type="string">
+  ISO 8601 timestamp of when the report was produced.
+</ResponseField>
+
+<ResponseField name="from" type="string">
+  Start of the reporting period, echoed from the request.
+</ResponseField>
+
+<ResponseField name="to" type="string">
+  End of the reporting period, echoed from the request.
+</ResponseField>
+
+<ResponseField name="data" type="array">
+  Array of data rows. The shape of each row depends on the `type` requested. For `consumption_summary`, each row contains `date`, `total_litres`, and `meter_count`.
+</ResponseField>
+
+### Response `202 Accepted` — asynchronous (> 90 days)
+
+```json
+{
+  "job_id": "job_8cPw5R",
+  "status": "pending",
+  "message": "Report generation queued. Poll GET /reports/jobs/job_8cPw5R for status."
+}
+```
+
+---
+
+## Check async report job status
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/reports/jobs/job_8cPw5R" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /reports/jobs/{job_id}`
+
+Checks the status of an asynchronous report generation job. Poll this endpoint until `status` is `complete` or `failed`.
+
+### Path parameters
+
+<ParamField path="job_id" type="string" required>
+  The unique identifier of the report job returned in the `202 Accepted` response.
+</ParamField>
+
+### Response `200 OK`
+
+```json
+{
+  "job_id": "job_8cPw5R",
+  "status": "complete",
+  "report_id": "rpt_9nZp4T",
+  "download_url": "https://api.postvand.com/v1/reports/rpt_9nZp4T",
+  "expires_at": "2024-04-08T07:00:00Z"
+}
+```
+
+<ResponseField name="job_id" type="string">
+  The job identifier.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Current job status:
+  - `pending` — job is queued and has not started yet
+  - `processing` — report data is being compiled
+  - `complete` — report is ready; use `download_url` to retrieve it
+  - `failed` — report generation encountered an error; retry the request
+</ResponseField>
+
+<ResponseField name="report_id" type="string">
+  ID of the generated report. Present only when `status` is `complete`.
+</ResponseField>
+
+<ResponseField name="download_url" type="string">
+  Direct URL to retrieve the completed report. Present only when `status` is `complete`.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string">
+  ISO 8601 timestamp after which the `download_url` will no longer be valid. Present only when `status` is `complete`.
+</ResponseField>
+
+---
+
+## Retrieve a saved report
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/reports/rpt_3Lx9mQ" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /reports/{id}`
+
+Retrieves a previously generated report by its ID. Returns the full report object including data payload (for JSON format) or a download URL (for CSV and PDF formats).
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the report to retrieve (e.g. `rpt_3Lx9mQ`).
+</ParamField>
+
+### Response `200 OK`
+
+Returns the same structure as the synchronous generate response, with a `download_url` field added for `csv` and `pdf` format reports.
+
+<Tip>
+  For recurring reports — such as monthly site summaries or weekly meter health digests — use the dashboard scheduler at **Reports → New Report → Schedule**. Scheduled reports are generated automatically and emailed to your team, which is more reliable than building a polling loop against the API.
+</Tip>

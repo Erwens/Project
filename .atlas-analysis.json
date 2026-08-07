@@ -1,0 +1,101 @@
+{
+  "projectType": "saas",
+  "projectName": "Postvand",
+  "projectDescription": "A water management platform that helps utilities and businesses monitor, manage, and optimize water consumption and distribution in real time.",
+  "theme": "luma",
+  "primaryColor": "#1A6EBD",
+  "lightColor": "#4DA6E8",
+  "darkColor": "#0D4A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "account-setup"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/overview",
+              "concepts/meters-sensors",
+              "concepts/alerts-notifications",
+              "concepts/data-reports"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/connecting-meters",
+              "guides/setting-up-alerts",
+              "guides/managing-users",
+              "guides/exporting-data"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/overview",
+              "integrations/webhooks",
+              "integrations/third-party"
+            ]
+          },
+          {
+            "group": "Support",
+            "pages": [
+              "support/faq",
+              "support/troubleshooting",
+              "support/contact"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/meters",
+              "api-reference/readings",
+              "api-reference/alerts",
+              "api-reference/users",
+              "api-reference/reports"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time water meter monitoring and data collection",
+    "Automated alerts for leaks, anomalies, and threshold breaches",
+    "Usage analytics and customizable reports",
+    "Multi-user account management with role-based access",
+    "Webhook and API integrations with third-party systems",
+    "Historical data export and trend analysis",
+    "Dashboard with live consumption visualization"
+  ],
+  "publicApiSurface": [
+    "GET /meters — list all meters",
+    "GET /meters/{id}/readings — fetch meter readings",
+    "POST /alerts — create a new alert rule",
+    "GET /reports — generate usage reports",
+    "POST /webhooks — register a webhook endpoint",
+    "GET /users — list account users",
+    "DELETE /alerts/{id} — remove an alert rule"
+  ]
+}

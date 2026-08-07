@@ -1,0 +1,96 @@
+---
+title: "Manage Team Members and Roles in Postvand"
+sidebarTitle: "Manage Users"
+description: "Invite team members, assign roles, transfer ownership, and remove access in your Postvand organization."
+---
+
+Postvand lets you build a team with fine-grained access control so that the right people can act on data and configure the platform, while others can view reports without risk of accidental changes. This guide covers everything you need to manage your organization's members — from sending a first invitation to transferring ownership and reviewing the audit log.
+
+## Roles and Permissions
+
+Every team member is assigned one of three roles. Choose the role that matches what each person needs to do.
+
+| Role | Permissions |
+|---|---|
+| **Admin** | Full access: manage meters, alerts, users, billing, API keys, and all settings |
+| **Operator** | Manage meters and alerts; view reports; cannot access billing or invite users |
+| **Viewer** | Read-only: view dashboard, reports, and alert history; cannot make changes |
+
+## Inviting a Team Member
+
+<Steps>
+  <Step title="Open the Team settings">
+    Navigate to **Settings → Team**.
+  </Step>
+  <Step title="Start the invitation">
+    Click **Invite Member** to open the invitation form.
+  </Step>
+  <Step title="Enter the invitee's details">
+    Type the team member's **email address** and select the **role** you want to assign them.
+  </Step>
+  <Step title="Send the invitation">
+    Click **Send Invitation**. Postvand sends an email to the address you entered.
+  </Step>
+  <Step title="Invitee accepts the invitation">
+    The invitation email contains a sign-up link that is valid for **48 hours**. If the link expires, resend the invitation from **Settings → Team → Pending Invitations**.
+  </Step>
+  <Step title="Confirm the new member is active">
+    Once the invitee accepts and completes sign-up, their status in the team list changes to **Active**.
+  </Step>
+</Steps>
+
+## Changing a User's Role
+
+You can update a team member's role at any time without removing and re-inviting them.
+
+1. Go to **Settings → Team**.
+2. Click the user's name or the actions menu next to their entry.
+3. Select **Change Role**.
+4. Choose the new role from the dropdown.
+5. Click **Save**.
+
+Role changes take effect **immediately** — the user's permissions update on their next action or page load.
+
+## Removing a User
+
+<Steps>
+  <Step title="Open the Team settings">
+    Navigate to **Settings → Team**.
+  </Step>
+  <Step title="Select the user">
+    Click the user's name or the actions menu next to their entry.
+  </Step>
+  <Step title="Remove them from the organization">
+    Select **Remove from Organization** and confirm the action in the dialog that appears.
+  </Step>
+</Steps>
+
+The user loses access to your Postvand organization **immediately**. Their historical actions — meter changes, alert edits, logins — remain visible in the audit log.
+
+<Warning>
+  Removing a user is **immediate and cannot be undone**. There is no deactivation state. If you need to restore someone's access, send them a new invitation from **Settings → Team → Invite Member**.
+</Warning>
+
+## Transferring Ownership
+
+Only the current **Owner** of the organization can transfer ownership to another team member.
+
+1. Confirm the target user already has the **Admin** role. If not, change their role first.
+2. Go to **Settings → Team**.
+3. Click the Admin user you want to make the new Owner.
+4. Select **Make Owner** and confirm.
+
+After the transfer, the previous Owner's role is automatically downgraded to **Admin**. There can only be one Owner per organization at any time.
+
+## Audit Log
+
+The audit log gives you a complete, tamper-evident record of every action taken in your organization.
+
+- Navigate to **Settings → Audit Log** to view the full event history.
+- Events include meter additions and changes, alert configuration, user invitations and removals, billing changes, and all login events.
+- Use the filters to narrow results by **user**, **action type**, or **date range**.
+- Click **Export CSV** to download the filtered results for compliance reporting or internal review.
+
+<Tip>
+  Assign the **Viewer** role to stakeholders such as executives, finance contacts, or external auditors who need to review consumption data and reports but should not be able to modify meters, alerts, or settings.
+</Tip>

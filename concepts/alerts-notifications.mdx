@@ -1,0 +1,66 @@
+---
+title: "Alerts and Notifications in Postvand"
+sidebarTitle: "Alerts"
+description: "Understand how Postvand alert rules work, what trigger types are available, and how notifications are delivered to your team."
+---
+
+Alerts are how Postvand proactively informs you when something needs your attention — whether that's a meter going silent, consumption spiking overnight, or a daily budget being exceeded. Instead of checking dashboards manually, you configure alert rules once and let Postvand watch your data continuously. When a condition is met, Postvand delivers a notification through whichever channels your team relies on.
+
+## Alert Types
+
+<CardGroup cols={2}>
+  <Card title="Threshold Alert" icon="sliders">
+    Triggers when a reading value exceeds or falls below a number you specify — for example, more than 500 L/hr. Use threshold alerts when you know the exact limit that matters for your site.
+  </Card>
+  <Card title="Anomaly Alert" icon="waveform-lines">
+    Triggers when consumption deviates significantly from a learned baseline, such as 3× normal nightly usage. Postvand builds the baseline automatically from historical readings, so you do not need to know the right number in advance.
+  </Card>
+  <Card title="Offline Alert" icon="wifi-slash">
+    Triggers when a meter has not reported within a configurable time window. You choose the window; Postvand notifies you as soon as the meter falls silent beyond that threshold.
+  </Card>
+  <Card title="Daily Budget Alert" icon="gauge-high">
+    Triggers when cumulative consumption for a meter or location exceeds a daily limit you set. The counter resets at midnight in your organisation's configured time zone.
+  </Card>
+</CardGroup>
+
+## Notification Channels
+
+Postvand can deliver alert notifications through multiple channels simultaneously. Configure your channels under **Settings → Notifications**.
+
+<Tabs>
+  <Tab title="Email">
+    An email is sent immediately when an alert triggers. The message includes the meter name, the reading value that caused the trigger, and the timestamp. All users with the **Alerts** permission receive email notifications by default; you can adjust recipients per alert rule.
+  </Tab>
+  <Tab title="SMS">
+    SMS messages are sent to verified phone numbers on your account. SMS delivery requires the **SMS add-on**, which you can enable under **Settings → Notifications → SMS**. Messages are kept brief — meter name, alert type, and timestamp — so they read clearly on any device.
+  </Tab>
+  <Tab title="Webhook">
+    Postvand sends a `POST` request to an HTTPS endpoint you provide. The request body is a JSON payload containing full alert details, including meter ID, location, trigger value, and alert rule ID. See [Webhooks](/integrations/webhooks) for the payload schema and signature verification instructions.
+  </Tab>
+</Tabs>
+
+## Alert States
+
+An alert rule moves through the following states as conditions change:
+
+| State | Meaning |
+|---|---|
+| **Active** | The trigger condition is currently met. Notifications have been sent and the alert appears in the active alerts list. |
+| **Resolved** | The condition is no longer met. Postvand resolves the alert automatically and, if configured, sends a resolution notification to the same channels. |
+| **Acknowledged** | A team member has opened the alert and clicked **Acknowledge**, indicating the team is aware of the issue. Acknowledged alerts remain active until the condition clears. |
+
+## Suppression and Cooldown
+
+Postvand includes two mechanisms to prevent notification fatigue when a condition persists or recurs frequently.
+
+<Accordion title="Cooldown Period">
+  By default, Postvand waits **30 minutes** before sending a repeat notification for the same alert rule. If the condition remains active after the cooldown expires, another notification is sent. You can increase or decrease the cooldown per alert rule under **Alerts → Edit Rule → Cooldown**.
+</Accordion>
+
+<Accordion title="Maintenance Windows">
+  If you have planned maintenance — such as a meter replacement or network reconfiguration — you can suppress alerts for a defined time window to avoid spurious notifications. Set up a maintenance window under **Alerts → Maintenance Windows**. All alert rules are suppressed for meters and locations you select during the window; states are still updated internally so you have an accurate history.
+</Accordion>
+
+<Tip>
+  Use **Anomaly Alerts** for overnight monitoring. They detect burst pipe events and unexpected consumption spikes without requiring you to know the right threshold in advance — Postvand learns what "normal" looks like for each meter and flags deviations automatically.
+</Tip>

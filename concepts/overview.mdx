@@ -1,0 +1,60 @@
+---
+title: "How Postvand Works: Key Concepts Explained"
+sidebarTitle: "Overview"
+description: "Understand the core building blocks of Postvand: meters, locations, readings, alerts, users, and reports — and how they connect together."
+---
+
+Postvand organises everything around a simple hierarchy: your organisation owns one or more locations, each location contains one or more meters, and each meter produces a continuous stream of readings. Alerts and reports sit on top of this hierarchy, giving you the tools to act on your data rather than just collect it. Understanding how these building blocks relate to each other will help you configure Postvand effectively and get the most out of every feature.
+
+## The Postvand Data Model
+
+Every piece of data in Postvand belongs to exactly one level of the following hierarchy:
+
+```
+Organization
+└── Location (e.g. "Main Campus", "Warehouse A")
+    └── Meter (e.g. "Boiler Room Inlet", "Irrigation Zone 3")
+        └── Reading (value in litres, timestamp, quality flag)
+```
+
+Your **Organisation** is the root of your account. All users, billing, and settings live at this level. Each **Location** groups the meters installed at a single physical site, making it easy to compare consumption across buildings or districts. A **Meter** maps to one physical device and records water consumption over time. Every data point the meter sends is stored as a **Reading** — an immutable, timestamped measurement.
+
+## Core Concepts
+
+<Accordion title="Organization">
+Your organisation is the top-level account that owns all data in Postvand. Every user you invite, every location you create, and every report you generate belongs to your organisation. You can manage organisation-level settings — including billing, SSO, and API keys — from **Settings → Organisation**.
+</Accordion>
+
+<Accordion title="Location">
+A location represents a physical site such as a building, campus, or water district. Grouping meters under locations lets you roll up consumption totals for a site, set site-level budget alerts, and control which team members can see which data. Create and manage locations from **Locations** in the main navigation.
+</Accordion>
+
+<Accordion title="Meter">
+A meter is a physical water meter or sensor registered in Postvand. Each meter has a unique device ID that matches the label on the hardware. Postvand stores properties such as the reporting interval, current status, and the timestamp of the last reading received. Meters are always assigned to a location.
+</Accordion>
+
+<Accordion title="Reading">
+A reading is a single, timestamped measurement from a meter. Every reading records a value in litres, a UTC timestamp, and a quality flag (`ok`, `estimated`, or `error`). Readings are immutable — Postvand never overwrites raw data, although it may supplement missing readings with estimates. Raw readings are retained at full resolution for 24 months.
+</Accordion>
+
+<Accordion title="Alert">
+An alert is a rule that monitors your readings and triggers a notification when a condition is met — for example, when hourly consumption exceeds 500 L, when a meter goes offline, or when overnight usage spikes unexpectedly. Alerts are evaluated continuously as new readings arrive.
+</Accordion>
+
+<Accordion title="Report">
+A report is a scheduled or on-demand summary of consumption data over a selected time range. Reports can cover a single meter, a location, or your entire organisation, and can be delivered as PDF, CSV, or JSON. You can also pull report data programmatically via the API.
+</Accordion>
+
+## Explore Further
+
+<CardGroup cols={3}>
+  <Card title="Meters & Sensors" icon="gauge" href="/concepts/meters-sensors">
+    Learn about meter properties, status values, and reading quality flags.
+  </Card>
+  <Card title="Alerts & Notifications" icon="bell" href="/concepts/alerts-notifications">
+    Understand alert types, notification channels, and suppression rules.
+  </Card>
+  <Card title="Data & Reports" icon="chart-bar" href="/concepts/data-reports">
+    Explore data retention, report types, and dashboard analytics.
+  </Card>
+</CardGroup>

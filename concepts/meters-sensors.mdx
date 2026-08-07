@@ -1,0 +1,76 @@
+---
+title: "Meters and Sensors in Postvand"
+sidebarTitle: "Meters & Sensors"
+description: "Learn how Postvand represents physical water meters, what data each meter provides, and how meter status and connectivity work."
+---
+
+Meters are the foundation of everything in Postvand. Every reading, alert, and report traces back to a physical device registered in your account. Understanding how Postvand models a meter — its properties, its connectivity status, and the quality flags attached to its readings — helps you quickly diagnose issues and trust the data you're acting on.
+
+## Meter Properties
+
+Each meter in Postvand stores the following properties:
+
+<Tabs>
+  <Tab title="Identity">
+    | Property | Type | Description |
+    |---|---|---|
+    | `device_id` | string | Unique hardware identifier. This value is printed on the meter label and must match exactly when registering the device. |
+    | `name` | string | Friendly display name you assign. Use something descriptive, such as `"Boiler Room Inlet"` or `"Irrigation Zone 3"`. |
+    | `location_id` | string | The ID of the location this meter belongs to. Every meter must be assigned to a location. |
+  </Tab>
+  <Tab title="Measurement">
+    | Property | Type | Description |
+    |---|---|---|
+    | `unit` | string | Always `"litres"`. Postvand stores all readings in litres regardless of the unit the device transmits natively. |
+    | `interval_minutes` | integer | How frequently the meter is expected to report, in minutes. Defaults to `15`. Postvand uses this value to determine when a meter should be considered offline. |
+    | `last_reading_at` | timestamp | UTC timestamp of the most recent reading received from this meter. |
+  </Tab>
+  <Tab title="Status">
+    | Property | Type | Description |
+    |---|---|---|
+    | `status` | enum | Current connectivity state of the meter. One of `Pending`, `Active`, `Offline`, or `Archived`. See the section below for the meaning of each value. |
+  </Tab>
+</Tabs>
+
+## Meter Status
+
+A meter's status reflects whether Postvand is successfully receiving readings from the device. Postvand updates the status automatically as readings arrive — you do not need to set it manually.
+
+<Steps>
+  <Step title="Pending">
+    The meter has been added to Postvand but no readings have been received yet. This is the initial state after registration. If a meter stays in `Pending` for more than a few minutes, verify that the `device_id` matches the label on the hardware and that the device has network coverage.
+  </Step>
+  <Step title="Active">
+    The meter is reporting normally. Readings are arriving within the expected `interval_minutes` window. No action is required.
+  </Step>
+  <Step title="Offline">
+    No reading has been received for more than 2× the meter's configured `interval_minutes`. For example, a meter with a 15-minute interval is marked `Offline` after 30 minutes of silence. Check the device's network connection and power supply.
+  </Step>
+  <Step title="Archived">
+    The meter has been decommissioned. Postvand retains all historical readings so you can still run reports and export data, but no new readings are accepted from the device. You cannot trigger alerts on archived meters.
+  </Step>
+</Steps>
+
+## Reading Quality Flags
+
+Every reading Postvand stores carries a quality flag that tells you how reliable the value is.
+
+<CardGroup cols={3}>
+  <Card title="ok" icon="circle-check">
+    A normal reading transmitted directly by the meter. You can rely on this value for billing, alerts, and reports.
+  </Card>
+  <Card title="estimated" icon="circle-half-stroke">
+    The meter sent no data for this interval. Postvand interpolated a value from the surrounding readings. Estimated readings are marked clearly in the dashboard and in exports so you can account for gaps in coverage.
+  </Card>
+  <Card title="error" icon="circle-xmark">
+    The device reported a sensor fault. The value is unreliable and should not be used for billing or compliance purposes. Check the device firmware and sensor hardware.
+  </Card>
+</CardGroup>
+
+<Note>
+  Postvand supports meters from most major manufacturers that communicate over **NB-IoT**, **LoRaWAN**, or **LPWAN** protocols. If you are unsure whether your hardware is compatible, contact support before purchasing devices.
+</Note>
+
+<Tip>
+  Set up an **Offline** alert to be notified automatically the moment a meter stops reporting — rather than discovering the gap hours later when you check the dashboard. Go to **Alerts → New Alert → Offline Alert** to configure one.
+</Tip>

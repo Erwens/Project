@@ -1,0 +1,100 @@
+---
+title: "Postvand API Error Codes and Responses"
+sidebarTitle: "Errors"
+description: "Understand Postvand API HTTP status codes, error response format, and how to handle authentication, validation, and rate limit errors."
+---
+
+When a request cannot be completed, the Postvand API returns an HTTP status code in the `4xx` or `5xx` range along with a JSON body that describes what went wrong. Every error response follows the same predictable shape, so you can write a single error-handling routine that works across all endpoints.
+
+## Error Response Format
+
+All error responses return a JSON object with a top-level `error` key:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "The field 'threshold' must be a positive number.",
+    "details": [
+      {
+        "field": "threshold",
+        "issue": "must_be_positive"
+      }
+    ]
+  }
+}
+```
+
+The three fields in the error object are:
+
+<ResponseField name="code" type="string" required>
+  A machine-readable error identifier you can use in your code to branch error-handling logic (e.g. `validation_error`, `unauthorized`).
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  A human-readable explanation of the error, suitable for logging or displaying to an operator.
+</ResponseField>
+
+<ResponseField name="details" type="array">
+  An optional array of field-level validation errors. Each object in the array includes a `field` name and an `issue` code identifying the specific constraint that was violated. Present on `400` and `422` responses; omitted for other error types.
+</ResponseField>
+
+## HTTP Status Codes
+
+| Status | Code | Meaning |
+|---|---|---|
+| `400` | `validation_error` | Request body or query parameters are invalid |
+| `401` | `unauthorized` | Missing or invalid API key |
+| `403` | `forbidden` | Valid key but insufficient permissions for this operation |
+| `404` | `not_found` | Resource does not exist or is not accessible to your account |
+| `409` | `conflict` | Resource already exists (e.g. duplicate device ID) |
+| `422` | `unprocessable` | Request is well-formed but semantically invalid |
+| `429` | `rate_limited` | Too many requests; check the `Retry-After` header |
+| `500` | `server_error` | Internal error; retry after a short delay |
+| `503` | `service_unavailable` | Maintenance or overload; retry with exponential backoff |
+
+## Common Error Scenarios
+
+**401 Unauthorized** — Your API key is missing, malformed, or no longer valid. Double-check that you are passing the key in the `Authorization: Bearer <key>` header, and confirm in the dashboard that the key has not expired or been deleted.
+
+**403 Forbidden** — Your key is valid, but the user role associated with it does not have permission to perform this action. For example, a Viewer role cannot create or modify alerts. Ask your account administrator to review your role's permissions or issue a key with a higher-privilege role.
+
+**429 Rate Limited** — You have exceeded 1,000 requests per minute. Read the `Retry-After` response header to determine how many seconds to wait before retrying. Implement exponential backoff in long-running clients to avoid hammering the API immediately after a window resets.
+
+**500 Server Error** — An unexpected error occurred on Postvand's servers. These errors are transient in the vast majority of cases. Retry the request using exponential backoff. If the error persists for more than a few minutes, check [status.postvand.com](https://status.postvand.com) for an active incident.
+
+## Handling Errors in Code
+
+The example below shows a retry-aware request function in Python that handles rate limiting and server errors with appropriate backoff:
+
+```python
+import requests
+import time
+
+def get_meters(api_key: str, retries: int = 3):
+    for attempt in range(retries):
+        response = requests.get(
+            "https://api.postvand.com/v1/meters",
+            headers={"Authorization": f"Bearer {api_key}"}
+        )
+        if response.status_code == 200:
+            return response.json()
+        elif response.status_code == 429:
+            retry_after = int(response.headers.get("Retry-After", 60))
+            time.sleep(retry_after)
+        elif response.status_code >= 500:
+            time.sleep(2 ** attempt)
+        else:
+            response.raise_for_status()
+    raise Exception("Max retries exceeded")
+```
+
+This function:
+- Returns immediately on a successful `200` response
+- Reads the `Retry-After` header on `429` and sleeps for exactly that duration
+- Applies exponential backoff (`1s`, `2s`, `4s`) on `5xx` errors
+- Raises an exception immediately for `4xx` errors that are not retryable (e.g. `401`, `403`, `404`)
+
+<Tip>
+  Subscribe to [status.postvand.com](https://status.postvand.com) for real-time incident notifications and maintenance windows. Persistent `500` or `503` errors almost always correspond to a known, actively monitored incident.
+</Tip>

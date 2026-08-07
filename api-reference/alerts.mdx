@@ -1,0 +1,345 @@
+---
+title: "Alerts API — Create and Manage Alert Rules"
+sidebarTitle: "Alerts"
+description: "REST API to list, create, update, and delete Postvand alert rules. Supports threshold, anomaly, offline, and daily budget alert types."
+---
+
+The Alerts API lets you programmatically manage the rules that monitor your meters and notify your team when something needs attention. Postvand supports four alert types: `threshold` alerts fire when consumption crosses a fixed value, `anomaly` alerts use statistical modelling to detect unusual patterns, `offline` alerts trigger when a meter stops transmitting, and `budget` alerts warn when a location's daily consumption approaches a set target. You can route notifications to email, webhook, or both.
+
+---
+
+## List alert rules
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/alerts" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /alerts`
+
+Returns all alert rules defined in your organization.
+
+### Query parameters
+
+<ParamField query="type" type="string">
+  Filter by alert type. Accepted values: `threshold`, `anomaly`, `offline`, `budget`.
+</ParamField>
+
+<ParamField query="meter_id" type="string">
+  Filter alerts scoped to a specific meter.
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by alert rule status. Accepted values: `active`, `paused`.
+</ParamField>
+
+### Response `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "al_4nT2wK8vXz",
+      "name": "High consumption - Block A",
+      "type": "threshold",
+      "meter_id": "m_abc123",
+      "location_id": null,
+      "condition": {
+        "operator": "gt",
+        "value": 500
+      },
+      "channels": ["email", "webhook"],
+      "webhook_url": "https://yourapp.com/postvand-webhook",
+      "status": "active",
+      "created_at": "2024-02-01T12:00:00Z"
+    }
+  ],
+  "meta": { "total": 8, "page": 1, "per_page": 100, "total_pages": 1 }
+}
+```
+
+<ResponseField name="data" type="array">
+  Array of alert rule objects.
+
+  <Expandable title="Alert rule object">
+    <ResponseField name="id" type="string">
+      Unique identifier for the alert rule.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Human-readable label for the rule.
+    </ResponseField>
+    <ResponseField name="type" type="string">
+      Alert type: `threshold`, `anomaly`, `offline`, or `budget`.
+    </ResponseField>
+    <ResponseField name="meter_id" type="string">
+      ID of the meter this rule is scoped to. `null` if the rule is scoped to a location.
+    </ResponseField>
+    <ResponseField name="location_id" type="string">
+      ID of the location this rule is scoped to. `null` if the rule is scoped to a meter.
+    </ResponseField>
+    <ResponseField name="condition" type="object">
+      The trigger condition. Shape varies by alert type — see [Create an alert rule](#create-an-alert-rule) for details.
+    </ResponseField>
+    <ResponseField name="channels" type="array">
+      Notification channels: `email`, `webhook`, or both.
+    </ResponseField>
+    <ResponseField name="webhook_url" type="string">
+      Webhook endpoint URL. Present only when `channels` includes `webhook`.
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Rule status: `active` or `paused`.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the rule was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Retrieve an alert rule
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/alerts/al_4nT2wK8vXz" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /alerts/{id}`
+
+Retrieves a single alert rule by its unique ID. Returns the full alert rule object described in [List alert rules](#list-alert-rules).
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the alert rule to retrieve.
+</ParamField>
+
+---
+
+## Create an alert rule
+
+`POST /alerts`
+
+Creates a new alert rule. The required request body fields vary depending on the `type` you specify.
+
+### Threshold alert
+
+Fires when a meter's consumption in a single interval exceeds (or falls below) a fixed value.
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/alerts" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "High consumption - Block A",
+    "type": "threshold",
+    "meter_id": "m_abc123",
+    "condition": {
+      "operator": "gt",
+      "value": 500
+    },
+    "channels": ["email", "webhook"],
+    "webhook_url": "https://yourapp.com/postvand-webhook"
+  }'
+```
+</CodeGroup>
+
+### Anomaly alert
+
+Uses statistical modelling to detect consumption patterns that deviate significantly from historical baselines.
+
+<CodeGroup>
+```bash curl
+curl -X POST "https://api.postvand.com/v1/alerts" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Overnight anomaly - Building 1",
+    "type": "anomaly",
+    "location_id": "loc_xK9mP2",
+    "sensitivity": "high",
+    "channels": ["email"]
+  }'
+```
+</CodeGroup>
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  A descriptive label for the alert rule.
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  Alert type. Accepted values: `threshold`, `anomaly`, `offline`, `budget`.
+</ParamField>
+
+<ParamField body="meter_id" type="string">
+  ID of the meter to scope this rule to. Required when the rule is meter-level. Mutually exclusive with `location_id`.
+</ParamField>
+
+<ParamField body="location_id" type="string">
+  ID of the location to scope this rule to. Required for location-level rules. Mutually exclusive with `meter_id`.
+</ParamField>
+
+<ParamField body="condition" type="object">
+  Trigger condition for `threshold` and `budget` alert types.
+
+  <Expandable title="Condition object">
+    <ParamField body="operator" type="string" required>
+      Comparison operator. Accepted values: `gt` (greater than), `lt` (less than), `gte`, `lte`.
+    </ParamField>
+    <ParamField body="value" type="number" required>
+      The numeric threshold in litres.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="sensitivity" type="string">
+  Sensitivity level for `anomaly` alerts. Accepted values: `low`, `medium`, `high`. Higher sensitivity triggers on smaller deviations.
+</ParamField>
+
+<ParamField body="channels" type="array" required>
+  List of notification channels. Accepted values: `email`, `webhook`.
+</ParamField>
+
+<ParamField body="webhook_url" type="string">
+  The URL to POST alert payloads to. Required when `channels` includes `webhook`.
+</ParamField>
+
+### Response `201 Created`
+
+Returns the newly created alert rule object.
+
+---
+
+## Update an alert rule
+
+<CodeGroup>
+```bash curl
+curl -X PATCH "https://api.postvand.com/v1/alerts/al_4nT2wK8vXz" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "paused"
+  }'
+```
+</CodeGroup>
+
+`PATCH /alerts/{id}`
+
+Updates an alert rule's `name`, `condition`, `channels`, `webhook_url`, or `status`. Include only the fields you want to change.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the alert rule to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="name" type="string">
+  Updated label for the alert rule.
+</ParamField>
+
+<ParamField body="condition" type="object">
+  Updated trigger condition (for `threshold` and `budget` types).
+</ParamField>
+
+<ParamField body="channels" type="array">
+  Updated list of notification channels.
+</ParamField>
+
+<ParamField body="webhook_url" type="string">
+  Updated webhook endpoint URL.
+</ParamField>
+
+<ParamField body="status" type="string">
+  Set to `paused` to temporarily disable the rule without deleting it. Set to `active` to re-enable it.
+</ParamField>
+
+### Response `200 OK`
+
+Returns the updated alert rule object.
+
+---
+
+## Delete an alert rule
+
+<CodeGroup>
+```bash curl
+curl -X DELETE "https://api.postvand.com/v1/alerts/al_4nT2wK8vXz" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`DELETE /alerts/{id}`
+
+Permanently deletes an alert rule. The rule stops evaluating immediately and no further notifications are sent. Previously triggered alert events remain in the event history and are not deleted.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the alert rule to delete.
+</ParamField>
+
+### Response `204 No Content`
+
+Returns an empty body on success.
+
+---
+
+## List events for an alert rule
+
+<CodeGroup>
+```bash curl
+curl "https://api.postvand.com/v1/alerts/al_4nT2wK8vXz/events?from=2024-03-01T00:00:00Z&to=2024-03-31T23:59:59Z" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+`GET /alerts/{id}/events`
+
+Returns the history of triggered events for a specific alert rule. Each event represents one occurrence of the alert condition being met or resolved.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the alert rule whose events you want to retrieve.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="from" type="string">
+  Start of the time range in ISO 8601 format. Filters by `triggered_at`.
+</ParamField>
+
+<ParamField query="to" type="string">
+  End of the time range in ISO 8601 format. Filters by `triggered_at`.
+</ParamField>
+
+<ParamField query="state" type="string">
+  Filter events by their current state. Accepted values: `triggered`, `resolved`, `acknowledged`.
+</ParamField>
+
+### Response `200 OK`
+
+```json
+{
+  "data": [
+    {
+      "id": "evt_7pQx2N",
+      "alert_id": "al_4nT2wK8vXz",
+      "state": "resolved",
+      "triggered_at": "2024-03-15T02:13:00Z",
+      "resolved_at": "2024-03-15T06:45:00Z",
+      "acknowledged_at": null
+    }
+  ],
+  "meta": { "total": 3, "page": 1, "per_page": 100, "total_pages": 1 }
+}
+```
